@@ -154,8 +154,16 @@ of `old_str`, whitespace-insensitive, shown only when similarity >= 0.5) with li
 exactly. This is a general interface change in the spirit of SWE-agent's agent-computer interface work. It is not
 specific to any task.
 
-**Disclosure.** The change was made after seeing 5 pilot trajectories and before E1/E2. E1 and E2 both use it. The
-effort check (`effort-none`, `effort-low`) ran on the earlier version.
+**Disclosure (corrected 2026-12-29).** The change was made after watching the 5 pilot episodes in `results/effort-none`,
+and those 5 tasks are also among the 36 that E1 and E2 report, so they are development data. The original text said
+"E1 and E2 both use it". That was misleading: the hint can only fire through `str_replace`, which E2 does not have. In
+the committed trajectories it fired 90 times in E1 and 0 times in E2, so the comparison is tilted toward E1. Without the
+5 pilot tasks the paired result still holds: on 31 tasks, 9 solved only by E1 and 1 only by E2, exact McNemar
+p = 0.021 (all 36: 11 vs 2, p = 0.022). Reproduce with `.venv/bin/python scripts/pilot_overlap.py`.
+
+Runs before and after the change: `effort-none` (thinking off) and `effort-low` (thinking on; faulty, see its
+`NOTE.md`) used the earlier tool. `effort-low-r3`, the thinking-on result cited in EVAL_ANALYSIS.md, ran after it.
+`effort-none` and `effort-low` were not committed until 2026-12-29; they are restored unchanged.
 
 ## ADR-013 Strategy B (LLM-rewrite bugs) generated with the local model, not evaluated
 

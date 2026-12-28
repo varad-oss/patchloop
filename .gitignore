@@ -19,6 +19,10 @@ results/*/trajectories/
 !results/E2*/trajectories/
 !results/effort-low-r3/
 !results/effort-low-r3/trajectories/
+!results/effort-none/
+!results/effort-none/trajectories/
+!results/effort-low/
+!results/effort-low/trajectories/
 !results/resolve_rates.svg
 !results/resolve_rates-dark.svg
 .DS_Store

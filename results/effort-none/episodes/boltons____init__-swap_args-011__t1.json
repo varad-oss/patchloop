@@ -1,0 +1,38 @@
+{
+  "instance_id": "boltons____init__-swap_args-011",
+  "trial": 1,
+  "model": "ollama:patchloop-qwen3:8b-16k",
+  "toolset": "structured",
+  "stop_reason": "submitted",
+  "steps": 12,
+  "cost_usd": 0.0,
+  "usage": {
+    "input_tokens": 7656,
+    "output_tokens": 730,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 33781,
+    "cache_write_tokens": 0
+  },
+  "wall_s": 186.4,
+  "compactions": 0,
+  "submit_summary": "The root cause was that `file_perms` was being incorrectly initialized as a string instead of an integer. The fix involved ensuring `file_perms` is an integer by correctly popping the `file_perms` parameter from `kwargs` and converting it to an integer. This change allows the `os.open` call to function correctly, resolving the `TypeError`.",
+  "error": "",
+  "tool_errors": 0,
+  "tool_calls": 11,
+  "retries": 0,
+  "patch": "diff --git a/boltons/fileutils.py b/boltons/fileutils.py\nindex 5562d91..11c3525 100644\n--- a/boltons/fileutils.py\n+++ b/boltons/fileutils.py\n@@ -388,7 +388,8 @@ class AtomicSaver:\n     def __init__(self, dest_path, **kwargs):\n         self.dest_path = os.fspath(dest_path)\n         self.overwrite = kwargs.pop('overwrite', True)\n-        self.file_perms = kwargs.pop(None, 'file_perms')\n+        self.file_perms = kwargs.pop('file_perms', RW_PERMS)\n+        self.file_perms = int(self.file_perms)\n         self.overwrite_part = kwargs.pop('overwrite_part', False)\n         self.part_filename = kwargs.pop('part_file', None)\n         self.rm_part_on_exc = kwargs.pop('rm_part_on_exc', True)\n",
+  "tampered": false,
+  "grade": {
+    "resolved": true,
+    "reason": "resolved",
+    "tampered": false,
+    "applied": true,
+    "f2p_failed": [],
+    "p2p_failed": [],
+    "touched": [
+      "boltons/fileutils.py"
+    ]
+  },
+  "episode_wall_s": 190.71,
+  "failure_class": null
+}
