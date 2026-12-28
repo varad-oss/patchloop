@@ -63,3 +63,23 @@ def test_secrets_redacted_in_trajectory(tmp_path, monkeypatch):
     t.log({"text": "my key is sk-ant-secret-value-123"})
     assert "sk-ant-secret" not in (tmp_path / "t.jsonl").read_text()
     assert redact("a sk-ant-secret-value-123 b", ["sk-ant-secret-value-123"]) == "a [REDACTED] b"
+
+
+def test_docker_diff_uses_the_recorded_starting_commit(monkeypatch):
+    from patchloop.sandbox.base import ExecResult, SandboxError
+
+    env, commands = DockerEnv("img", "tests"), []
+    env.base_commit = "a" * 40
+
+    def fake_exec(command, timeout_s=60):
+        commands.append(command)
+        return ExecResult(0, "diff --git a/x b/x\n")
+
+    monkeypatch.setattr(env, "exec", fake_exec)
+    assert env.diff().startswith("diff --git")
+    assert "a" * 40 in commands[0] and "--no-ext-diff" in commands[0] and "2>/dev/null" in commands[0]
+    monkeypatch.setattr(env, "exec", lambda command, timeout_s=60: ExecResult(128, "fatal: not a git repository"))
+    with pytest.raises(SandboxError):
+        env.diff()
+    with pytest.raises(SandboxError):
+        DockerEnv("img", "tests").diff()  # never started: no starting commit

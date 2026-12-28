@@ -28,6 +28,7 @@ from mcp.server.mcpserver import MCPServer
 from ..agent.models import ToolCall
 from ..agent.tools import TOOL_SPECS, Toolbox
 from ..config import ROOT
+from ..sandbox.base import SandboxError
 from ..sandbox.docker_env import DockerEnv
 from .prepare import PrepareError, load_config
 
@@ -65,7 +66,10 @@ class SandboxSession:
         with self.lock:
             self.last_used = time.monotonic()
             self._ensure()
-            return self.env.diff() or "(no changes)"
+            try:
+                return self.env.diff() or "(no changes)"
+            except SandboxError as e:
+                return f"ERROR: {e}"
 
     def _reap(self) -> None:
         while not self._stop.wait(5):

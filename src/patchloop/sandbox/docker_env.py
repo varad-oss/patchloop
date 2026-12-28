@@ -30,7 +30,7 @@ import threading
 import uuid
 from pathlib import Path
 
-from .base import WORKSPACE, ExecResult, SandboxError
+from .base import WORKSPACE, ExecResult, SandboxError, diff_command, parse_base_commit, patch_or_raise
 
 ALLOWED_DOCKER_SUBCOMMANDS = {"run", "exec", "rm", "create", "cp", "image", "ps", "inspect"}
 GIT = "git -c user.name=patchloop -c user.email=patchloop@localhost -c init.defaultBranch=main"
@@ -94,6 +94,7 @@ class DockerEnv:
         self.limits = (memory, cpus, pids)
         self.name = f"patchloop-{uuid.uuid4().hex[:12]}"
         self.started = False
+        self.base_commit: str | None = None  # kept on the host: the agent cannot change it
 
     # -------------------------------------------------------------- lifecycle
 
@@ -134,10 +135,15 @@ class DockerEnv:
                 self.close()
                 raise SandboxError(f"bug patch did not apply: {r.output[-800:]}")
         # Fresh history: the agent must not be able to `git diff HEAD~1` its way to the answer.
-        r = self.exec(f"rm -rf .git && {GIT} init -q && {GIT} add -A && {GIT} commit -qm base", 60)
-        if r.exit_code != 0:
+        r = self.exec(f"rm -rf .git && {GIT} init -q && {GIT} add -A && {GIT} commit -qm base "
+                      f"&& {GIT} rev-parse HEAD", 60)
+        try:
+            if r.exit_code != 0:
+                raise SandboxError(f"git reset failed: {r.output[-800:]}")
+            self.base_commit = parse_base_commit(r.output)
+        except SandboxError:
             self.close()
-            raise SandboxError(f"git reset failed: {r.output[-800:]}")
+            raise
         return self
 
     def close(self) -> None:
@@ -181,8 +187,9 @@ class DockerEnv:
         return res.stdout.decode("utf-8", errors="replace"), ""
 
     def diff(self) -> str:
-        r = self.exec(f"{GIT} add -A >/dev/null && {GIT} diff --cached --binary", 60)
-        return r.output if r.exit_code == 0 else ""
+        if self.base_commit is None:
+            raise SandboxError("diff() before start(): no starting commit recorded")
+        return patch_or_raise(self.exec(diff_command(GIT, self.base_commit), 60))
 
     def tests_hash(self) -> str:
         """Hash of every file under the tests directory, as seen inside the container."""
