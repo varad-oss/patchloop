@@ -9,9 +9,10 @@ documented in docs/DECISIONS.md (ADR-006); it errs on the high side for code.
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 
 from . import prompts
-from .models import ModelAdapter, ModelTurn, ToolSpec
+from .models import ModelTurn, ToolSpec
 
 CHARS_PER_TOKEN = 3.5
 
@@ -54,16 +55,17 @@ def last_observations(messages: list[dict], n: int = 2, max_chars: int = 4000) -
     return list(reversed(found))
 
 
-def compact(model: ModelAdapter, system: str, task_text: str, messages: list[dict],
-            tools: list[ToolSpec]) -> tuple[list[dict], ModelTurn]:
+def compact(complete: Callable[[list[dict]], tuple[ModelTurn, int]], task_text: str,
+            messages: list[dict]) -> tuple[list[dict], ModelTurn, int]:
     """Ask the model for a progress summary, then return a FRESH message list.
 
+    `complete` is the loop's own model call (system prompt, tools and retries included), so a 429 during a
+    reset is retried like any other call; it returns the turn and the number of retries it took.
     The old list is never edited: the summary request is appended to it (append-only), and the
     new list starts over with system prompt + task + summary + the last two observations.
-    The same tools are sent so the request is valid for a history that contains tool calls.
     """
     request = [*messages, {"role": "user", "content": prompts.COMPACTION_REQUEST}]
-    turn = model.complete(system, request, tools)
+    turn, attempts = complete(request)
     summary = turn.text.strip() or "(the model returned an empty summary)"
     fresh = [{"role": "user", "content": prompts.compacted_message(task_text, summary, last_observations(messages))}]
-    return fresh, turn
+    return fresh, turn, attempts

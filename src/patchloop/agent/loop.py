@@ -127,6 +127,9 @@ def run_episode(problem_statement: str, test_cmd: str, model: ModelAdapter, tool
         traj.log({"event": "end", "stop_reason": reason, **result.to_dict()})
         return result
 
+    def complete(request: list[dict]) -> tuple[ModelTurn, int]:  # every model call, summaries included, is retried
+        return call_with_retries(model, system, request, specs, budget, sleep, traj.log)
+
     def account(turn: ModelTurn) -> float:
         nonlocal totals, cost
         call_cost = cost_usd(model.model, turn.usage, pricing)
@@ -140,17 +143,18 @@ def run_episode(problem_statement: str, test_cmd: str, model: ModelAdapter, tool
         # 1. Context management: compact into a fresh list when the next prompt would be too big.
         if tracker.should_compact(system, messages, specs):
             try:
-                messages, summary_turn = compact(model, system, task_text, messages, specs)
-            except (FatalModelError, RetryableModelError) as e:
+                messages, summary_turn, attempts = compact(complete, task_text, messages)
+            except FatalModelError as e:  # transient errors were retried inside; this one is final
                 return finish("error", step - 1, error=f"compaction failed: {e}")
             compactions += 1
+            retries += attempts
             tracker.reset()
             traj.log({"event": "compaction", "step": step, "summary": summary_turn.text,
                       "usage": asdict(summary_turn.usage), "cost_usd": account(summary_turn)})
 
         # 2. Call the model (retries for transient errors happen inside).
         try:
-            turn, attempts = call_with_retries(model, system, messages, specs, budget, sleep, traj.log)
+            turn, attempts = complete(messages)
         except FatalModelError as e:
             return finish("error", step - 1, error=str(e))
         retries += attempts
