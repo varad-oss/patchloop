@@ -68,3 +68,14 @@ Google, which is acceptable for public code.
   `boltons__floor-negate_condition-003`. Development data, not reported. It gives requests per episode, the
   day's quota, and so the number of days per trial. Result: _not measured yet_.
 - **Trials.** 1 trial of both toolsets first. More only if the quota allows them in a reasonable number of days.
+
+## Amendment 2026-12-29: Gemini model changed to Flash-Lite, before any reported run
+
+- The rule above chose `gemini-3.8-flash`. Its free quota on this project ended after 19 requests
+  (run 52514373874), about 20 a day, so one trial (about 1,700 requests) would take over 80 days. Those
+  episodes also failed on a bug, fixed since (thought signatures, PR #3). None of them is reported.
+- `gemini-3.5-flash-lite` works: a 3-task pilot (run 52520512684, development data) solved 6 of 6 episodes,
+  with 23 requests and 1 to 4 minutes per episode, and 183 requests in the day without reaching the quota.
+- So the stronger-model arm is `gemini-3.5-flash-lite`, thinking effort `low`, everything else as above. Trial 1
+  runs until the daily quota stops it and continues after midnight Pacific. The quota itself is measured by that
+  stop and recorded here. `gemma-4-31b-it` is probed separately (thinking must be off) and is not part of X1.
