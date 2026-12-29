@@ -1,5 +1,17 @@
 # Progress
 
+## 2026-12-29: Phase 2, a grader that is hard to cheat (branch fix/phase-2)
+
+- 13 cheating patches in `tests/adversarial/`; 9 of them beat the old grader. The grader now uses canaries, a
+  recorded run, cross-checks and static flags (ADR-014). 9 are caught, 3 still pass with a flag, and
+  special-casing the input still passes unflagged (SECURITY.md).
+- `patchloop regrade` and the manual `Regrade` workflow: E1 stays 12/36, E2 3/36, no flags, oracle 36/36.
+
+## 2026-12-29: Phase 1, fixes that protect every later run (branch fix/phase-1)
+
+- Patch taken from the sandbox's starting commit; git failures raise; summary calls retried; ADR-012 corrected
+  and its runs restored; `uv.lock`; Docker tests in CI on every push.
+
 ## 2026-10-24: v0.1.0 published
 
 - Strategy B generated with the local model: 6 clean toolz tasks in `bench/tasks_llm/` (oracle 6/6), 3 malformed
@@ -38,6 +50,6 @@ Bugs found and fixed during the build:
    30 minutes (the last item on the spec's definition of done).
 2. Optional, free, when the GPU is free: evaluate the strategy-B tasks (E1b).
 
-Done on Varad's behalf (2026-10-24): bug-report review (by Claude, labelled as such, in
-`docs/project/BUG_REPORT_REVIEW.md`); the seed loop kept as Claude-written (ADR-010); MCP demo recorded with Claude
-Code (`docs/MCP_DEMO.md`).
+Done on Varad's behalf (2026-10-24): bug-report review (automated, not human, labelled as such, in
+`docs/project/BUG_REPORT_REVIEW.md`); the stand-in seed loop kept (ADR-010); MCP demo recorded with Claude Code as the
+MCP client (`docs/MCP_DEMO.md`).

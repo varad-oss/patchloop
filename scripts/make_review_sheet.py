@@ -20,8 +20,8 @@ out = ["# Bug-report review (manual, 10 tasks)", "",
        "Questions:", "1. **Reproducible:** could a developer reproduce the problem from this text alone?",
        "2. **No leak:** does it avoid giving away the file, line or code to change?",
        "3. **Realistic:** does it read like something a user might plausibly file?", "",
-       "If a report fails, note why in the comment line. If more than 2 of 10 fail question 1 or 2, tell Claude "
-       "to tighten `benchgen/issues.py` and regenerate.", ""]
+       "If a report fails, note why in the comment line. If more than 2 of 10 fail question 1 or 2, tighten "
+       "`benchgen/issues.py` and regenerate.", ""]
 for i, t in enumerate(sample, 1):
     d = t["difficulty"]
     out += [f"## {i}. `{t['instance_id']}`", "",

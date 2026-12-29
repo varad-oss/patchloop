@@ -1,0 +1,31 @@
+{
+  "repo": "/home/runner/work/patchloop/patchloop/target",
+  "commit": "a49d0c5db3087f8788b0c0c9cf11769e1240850d",
+  "prepare": {
+    "ok": true,
+    "tests_dir": "tests",
+    "s": 22
+  },
+  "doctor": {
+    "exit": 0,
+    "output": [
+      "[ok  ] docker running: server 29.4.2",
+      "[ok  ] repository prepared: /home/runner/.cache/patchloop/mcp_repos/target-05f4fdb3.json (2026-12-29T09:17:48)",
+      "[ok  ] tests folder: /home/runner/work/patchloop/patchloop/target/tests",
+      "[ok  ] sandbox image: patchloop/user-target-05f4fdb3:latest",
+      "[ok  ] cache folder writable: /home/runner/.cache/patchloop",
+      "all checks passed"
+    ]
+  },
+  "run_tests": {
+    "reply": "exit_code: 0\nsummary: 779 passed, 21217 subtests passed in 28.87s\n........................................... [  5%]\n........................ [  8%]\n........................................................... [ 16%]\n............................................................................................................. [ 30%]\n............................................... [ 36%]\n....................................................... [ 43%]\n....................................................................................................................................... [ 60%]\n.......................................................................................................................................... [ 78%]\n........................................................................................................................ [ 93%]\n..................... [ 96%]\n...................... [ 99%]\n......                                     [100%]\n779 passed, 21217 subtests passed in 28.87s",
+    "s": 31
+  },
+  "edit": {
+    "file": "docs/conf.py",
+    "reply": "exit_code: 0\n"
+  },
+  "diff_has_edit": true,
+  "saved_patch": true,
+  "reset": "Your edits were discarded. The next call starts from a clean copy of the repository."
+}

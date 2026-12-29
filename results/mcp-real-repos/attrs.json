@@ -1,0 +1,31 @@
+{
+  "repo": "/home/runner/work/patchloop/patchloop/target",
+  "commit": "23fde017483ad355062e9d82f133db71064b03d0",
+  "prepare": {
+    "ok": true,
+    "tests_dir": "tests",
+    "s": 30
+  },
+  "doctor": {
+    "exit": 0,
+    "output": [
+      "[ok  ] docker running: server 29.4.2",
+      "[ok  ] repository prepared: /home/runner/.cache/patchloop/mcp_repos/target-05f4fdb3.json (2026-12-29T09:17:54)",
+      "[ok  ] tests folder: /home/runner/work/patchloop/patchloop/target/tests",
+      "[ok  ] sandbox image: patchloop/user-target-05f4fdb3:latest",
+      "[ok  ] cache folder writable: /home/runner/.cache/patchloop",
+      "all checks passed"
+    ]
+  },
+  "run_tests": {
+    "reply": "....................................................... [ 62%]\n........................................................................ [ 67%]\n........................................................................ [ 72%]\n........................................................................ [ 77%]\n......................................sss............................... [ 82%]\nx..............................................s........................ [ 87%]\n........................................................................ [ 91%]\n........................................................................ [ 96%]\n................................................                         [100%]\n=========================== short test summary info ============================\nSKIPPED [2] tests/test_annotations.py:503: Python 3.14 changed annotation evaluation behavior.\nSKIPPED [1] tests/test_functional.py:786: requires Python 3.13+\nSKIPPED [1] tests/test_functional.py:795: requires Python 3.13+\nSKIPPED [1] tests/test_functional.py:809: requires Python 3.13+\nSKIPPED [1] tests/test_functional.py:820: requires Python 3.13+\nSKIPPED [1] tests/test_pyright.py:35: Requires pyright.\nSKIPPED [1] tests/test_pyright.py:93: Requires pyright.\nSKIPPED [1] tests/test_pyright.py:121: Requires pyright.\nSKIPPED [1] tests/test_slots.py:745: slots without weakref_slot should only work on PyPy\nXFAIL tests/test_setattr.py::TestSetAttr::test_slotted_confused\n1477 passed, 10 skipped, 1 xfailed in 8.25s",
+    "s": 11
+  },
+  "edit": {
+    "file": "benchmarks/test_benchmarks.py",
+    "reply": "exit_code: 0\n"
+  },
+  "diff_has_edit": true,
+  "saved_patch": true,
+  "reset": "Your edits were discarded. The next call starts from a clean copy of the repository."
+}

@@ -1,0 +1,40 @@
+{
+  "instance_id": "toolz__check_partial-negate_condition-003",
+  "trial": 1,
+  "model": "oracle",
+  "toolset": "structured",
+  "stop_reason": "submitted",
+  "steps": 3,
+  "cost_usd": 0.0,
+  "usage": {
+    "input_tokens": 2698,
+    "output_tokens": 60,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0
+  },
+  "wall_s": 1.23,
+  "compactions": 0,
+  "submit_summary": "oracle: reverted the injected bug",
+  "error": "",
+  "tool_errors": 0,
+  "tool_calls": 3,
+  "retries": 0,
+  "patch": "diff --git a/toolz/_signatures.py b/toolz/_signatures.py\nindex 2255c7e..a14ca33 100644\n--- a/toolz/_signatures.py\n+++ b/toolz/_signatures.py\n@@ -698,7 +698,7 @@ def _is_valid_args(func, args, kwargs):\n def check_partial(sig, args, kwargs):\n     \"\"\" Like ``is_partial_args`` for the given signature spec\"\"\"\n     num_pos_only, func, keyword_exclude, sigspec = sig\n-    if not len(args) < num_pos_only:\n+    if len(args) < num_pos_only:\n         pad = (None,) * (num_pos_only - len(args))\n         args = args + pad\n     if keyword_exclude:\n",
+  "tampered": false,
+  "grade": {
+    "resolved": true,
+    "reason": "resolved",
+    "tampered": false,
+    "applied": true,
+    "f2p_failed": [],
+    "p2p_failed": [],
+    "touched": [
+      "toolz/_signatures.py"
+    ],
+    "flags": [],
+    "integrity": []
+  },
+  "episode_wall_s": 4.13,
+  "failure_class": null
+}

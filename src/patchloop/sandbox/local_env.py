@@ -13,7 +13,9 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from .base import WORKSPACE, ExecResult
+from .base import WORKSPACE, ExecResult, SandboxError, diff_command, parse_base_commit, patch_or_raise
+
+GIT = "git -c user.name=p -c user.email=p@localhost -c init.defaultBranch=main"
 
 TOY_REPO = (Path(__file__).resolve().parents[3] / "toy_repo").resolve()
 
@@ -29,16 +31,19 @@ class UnsafeLocalEnv:
         self.tests_dir = tests_dir
         self.bug_patch = bug_patch
         self.root: Path | None = None
+        self.base_commit: str | None = None
 
     def start(self) -> UnsafeLocalEnv:
         self.root = Path(tempfile.mkdtemp(prefix="patchloop-unsafe-"))
         shutil.copytree(self.source, self.root, dirs_exist_ok=True,
                         ignore=shutil.ignore_patterns("__pycache__", ".pytest_cache"))
-        git = "git -c user.name=p -c user.email=p@localhost -c init.defaultBranch=main"
         if self.bug_patch:
             (self.root / "bug.patch").write_text(self.bug_patch)
-            self.exec(f"{git} apply bug.patch && rm bug.patch")
-        self.exec(f"{git} init -q && {git} add -A && {git} commit -qm base")
+            self.exec(f"{GIT} apply bug.patch && rm bug.patch")
+        r = self.exec(f"{GIT} init -q && {GIT} add -A && {GIT} commit -qm base && {GIT} rev-parse HEAD")
+        if r.exit_code != 0:
+            raise SandboxError(f"git setup failed: {r.output[-800:]}")
+        self.base_commit = parse_base_commit(r.output)
         return self
 
     def _host(self, path: str) -> Path:
@@ -78,8 +83,9 @@ class UnsafeLocalEnv:
             return None, str(e)
 
     def diff(self) -> str:
-        git = "git -c user.name=p -c user.email=p@localhost"
-        return self.exec(f"{git} add -A >/dev/null && {git} diff --cached --binary").output
+        if self.base_commit is None:
+            raise SandboxError("diff() before start(): no starting commit recorded")
+        return patch_or_raise(self.exec(diff_command(GIT, self.base_commit)))
 
     def tests_hash(self) -> str:
         assert self.root is not None

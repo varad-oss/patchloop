@@ -115,11 +115,11 @@ before and after each episode marks tampering.
 
 ## ADR-010 Seed loop
 
-The Day-1 hand-written `seed/my_loop.py` was not in the repo when the build began. Claude wrote a stand-in in the
+The Day-1 hand-written `seed/my_loop.py` was not in the repo when the build began. A stand-in was written in the
 same spirit (~120 lines). `docs/learning/LOOP_WALKTHROUGH.md` maps seed → `loop.py`.
 
-**Update 2026-10-24:** Varad decided to keep the Claude-written seed instead of replacing it. It is labelled as such in
-its docstring, and nothing in the repo describes it as hand-written.
+**Update 2026-10-24:** Varad decided to keep the stand-in seed instead of replacing it. Its docstring says it is not
+hand-written, and nothing in the repo describes it as hand-written.
 
 ## ADR-011 Experiments run on a free local model (Ollama), not a paid API
 
@@ -143,6 +143,11 @@ config change.
 
 **Consequences.** Absolute resolve rates are for an 8B local model, not Claude Haiku 5.5. The CV/README must say so.
 
+**Update 2026-12-29: free only, not local only.** The constraint is cost, not location. Paid APIs, rented GPUs, trials
+that need a card and free tiers that can start billing are never used. Model runs, Docker suites and benchmarks move to
+free GitHub Actions runners (manually started workflows, CPU Ollama); the laptop is for editing, linting and quick unit
+tests. E1 and E2 stay as laptop results and are not mixed with runner results.
+
 ## ADR-012 `str_replace` shows the closest region on a failed match
 
 **Evidence.** In the thinking-off effort check (`results/effort-none`), `boltons__backoff_iter-compare_flip-017`
@@ -154,8 +159,16 @@ of `old_str`, whitespace-insensitive, shown only when similarity >= 0.5) with li
 exactly. This is a general interface change in the spirit of SWE-agent's agent-computer interface work. It is not
 specific to any task.
 
-**Disclosure.** The change was made after seeing 5 pilot trajectories and before E1/E2. E1 and E2 both use it. The
-effort check (`effort-none`, `effort-low`) ran on the earlier version.
+**Disclosure (corrected 2026-12-29).** The change was made after watching the 5 pilot episodes in `results/effort-none`,
+and those 5 tasks are also among the 36 that E1 and E2 report, so they are development data. The original text said
+"E1 and E2 both use it". That was misleading: the hint can only fire through `str_replace`, which E2 does not have. In
+the committed trajectories it fired 90 times in E1 and 0 times in E2, so the comparison is tilted toward E1. Without the
+5 pilot tasks the paired result still holds: on 31 tasks, 9 solved only by E1 and 1 only by E2, exact McNemar
+p = 0.021 (all 36: 11 vs 2, p = 0.022). Reproduce with `.venv/bin/python scripts/pilot_overlap.py`.
+
+Runs before and after the change: `effort-none` (thinking off) and `effort-low` (thinking on; faulty, see its
+`NOTE.md`) used the earlier tool. `effort-low-r3`, the thinking-on result cited in EVAL_ANALYSIS.md, ran after it.
+`effort-none` and `effort-low` were not committed until 2026-12-29; they are restored unchanged.
 
 ## ADR-013 Strategy B (LLM-rewrite bugs) generated with the local model, not evaluated
 
@@ -174,3 +187,20 @@ validation as strategy A (fails specific tests twice, consistently) and the same
 **Not done.** The agent was not evaluated on the strategy-B tasks (an "E1b" run). That needs the GPU and is left as
 future work: `patchloop eval --run-id E1b --tasks-dir bench/tasks_llm ...`. The headline benchmark stays the 36
 strategy-A tasks. Six is below the spec's "at least 10 from strategy B if budget allows".
+
+## ADR-014 The grader trusts a recorded run with canaries, not printed text, and says what it cannot catch
+
+**Problem.** The grader parsed pytest's printed result lines and checked only file names. Library code runs in the
+test process, so it can print those lines or change how tests run. Eight of the twelve cheating patches in
+`tests/adversarial/` were graded as solved, all with the bug still in place.
+
+**Decision.** Stack cheap layers in the grading container: canary tests with random names and known outcomes; a
+pytest plugin, loaded with `-p` before library code, that records every report to a file and checks that key pytest
+functions and the plugin list are unchanged; cross-checks of exit status, run counts and printed lines against the
+record; and static flags for review. SECURITY.md has the attack table.
+
+**Alternative not taken.** Running the tests in a second process that the patch cannot reach, for example reading
+results from outside the container with a tracer. The test functions still call library code, which still runs in
+the test process, so it would cost much more and leave the same gaps: code that detects the test or special-cases
+its input. Those need held-out tests or a person, so the grader flags what it can and the table says what is left.
+

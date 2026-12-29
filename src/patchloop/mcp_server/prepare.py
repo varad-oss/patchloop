@@ -63,6 +63,24 @@ def check_tests_dir(repo: Path, tests_dir: str) -> str:
     return tests_dir
 
 
+SKIP_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", ".tox", ".mypy_cache", ".pytest_cache",
+             ".ruff_cache", "build", "dist"}
+
+
+def fingerprint(repo: Path) -> str:
+    """Hash of every file's path and content, skipping caches and virtualenvs: changes when the code does."""
+    h = hashlib.sha256()
+    for p in sorted(Path(repo).rglob("*")):
+        rel = p.relative_to(repo)
+        if p.is_file() and not p.is_symlink() and not SKIP_DIRS.intersection(rel.parts):
+            h.update(rel.as_posix().encode() + b"\0" + p.read_bytes() + b"\0")
+    return h.hexdigest()
+
+
+def repo_changed(cfg: dict) -> bool:
+    return bool(cfg.get("fingerprint")) and Path(cfg["repo"]).is_dir() and fingerprint(Path(cfg["repo"])) != cfg["fingerprint"]
+
+
 def build_argv(repo: Path, tag: str) -> list[str]:
     return ["docker", "build", "-t", tag, "--label", "patchloop=1", "-f", str(DOCKERFILE), str(repo)]
 
@@ -81,7 +99,7 @@ def prepare(repo: Path, tests_dir: str | None = None, test_cmd: str | None = Non
                            "or a dependency needs system libraries that python:3.12-slim does not have.")
     shutil.rmtree(snapshot_dir(tag, tests_dir), ignore_errors=True)  # the tests may have changed since last time
     cfg = {"repo": str(repo), "name": repo.name, "image": tag, "tests_dir": tests_dir, "test_cmd": test_cmd,
-           "bug_patch": None, "prepared_at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+           "bug_patch": None, "prepared_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "fingerprint": fingerprint(repo)}
     path = config_path(repo)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(cfg, indent=2))

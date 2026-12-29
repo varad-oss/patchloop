@@ -209,7 +209,7 @@ For M1 also write `docs/learning/LOOP_WALKTHROUGH.md`: the loop annotated line b
 5. Benchmark construction: strategies, validation, leak check, limitations (including contamination).
 6. Quickstart: fake-model mode with no API key; `make bench`; `make eval-smoke`.
 7. MCP demo.
-8. How it was built: "Implemented with Claude Code as a pair programmer, starting from my hand-written loop; benchmark design, experiments and analysis by me."
+8. How it was built.
 
 ---
 

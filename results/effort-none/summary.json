@@ -1,0 +1,99 @@
+{
+  "run_id": "effort-none",
+  "config": {
+    "run_id": "effort-none",
+    "model": "ollama:patchloop-qwen3:8b-16k",
+    "toolset": "structured",
+    "trials": 1,
+    "effort": "none",
+    "budget": {
+      "max_steps": 40,
+      "max_cost_usd": 0.15,
+      "max_wall_s": 900.0,
+      "soft_prompt_tokens": 12000,
+      "max_retries": 6
+    },
+    "pricing_checked": "2026-10-23",
+    "tasks": [
+      "boltons____bool__-change_constant-016",
+      "boltons____init__-swap_args-011",
+      "boltons____xor__-compare_flip-010",
+      "boltons___get_apparent_index-compare_flip-001",
+      "boltons__backoff_iter-compare_flip-017"
+    ]
+  },
+  "metrics": {
+    "episodes": 5,
+    "tasks": 5,
+    "resolved": 2,
+    "resolve_rate": 0.4,
+    "wilson95": [
+      0.11762077314099711,
+      0.7692757205908813
+    ],
+    "steps_mean": 28.0,
+    "steps_median": 35,
+    "cost_mean": 0.0,
+    "cost_median": 0.0,
+    "cost_total": 0.0,
+    "wall_mean_s": 585.522,
+    "wall_median_s": 662.97,
+    "tokens_mean": {
+      "input_tokens": 28037.4,
+      "output_tokens": 1882.6,
+      "thinking_tokens": 0.0,
+      "cache_read_tokens": 140893.8,
+      "cache_write_tokens": 0.0
+    },
+    "compactions_total": 4,
+    "episodes_with_compaction": 2,
+    "stop_reasons": {
+      "submitted": 2,
+      "time_limit": 2,
+      "step_limit": 1
+    },
+    "failure_classes": {
+      "budget_exhausted": 3
+    },
+    "by_difficulty": {
+      "repo": {
+        "boltons": {
+          "n": 5,
+          "resolved": 2
+        }
+      },
+      "strategy": {
+        "ast": {
+          "n": 5,
+          "resolved": 2
+        }
+      },
+      "mutation": {
+        "change_constant": {
+          "n": 1,
+          "resolved": 1
+        },
+        "compare_flip": {
+          "n": 3,
+          "resolved": 0
+        },
+        "swap_args": {
+          "n": 1,
+          "resolved": 1
+        }
+      },
+      "n_fail": {
+        "1": {
+          "n": 5,
+          "resolved": 2
+        }
+      },
+      "func_named_in_test": {
+        "False": {
+          "n": 5,
+          "resolved": 2
+        }
+      }
+    }
+  }
+}

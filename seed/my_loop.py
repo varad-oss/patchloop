@@ -1,8 +1,8 @@
 """Day-1 seed loop: the smallest agent loop that can fix a failing test.
 
-Authorship: the original plan was for Varad to hand-write this file on Day 1. It was written by
-Claude (Claude Code) instead, in the same spirit (~120 lines, no framework), and on 2026-10-24
-Varad chose to keep it rather than replace it. src/patchloop/agent/loop.py grew out of it, and
+Authorship: the original plan was for Varad to hand-write this file on Day 1. A stand-in was
+written instead, in the same spirit (~120 lines, no framework); it is not hand-written, and on
+2026-10-24 Varad chose to keep it rather than replace it. src/patchloop/agent/loop.py grew out of it, and
 docs/learning/LOOP_WALKTHROUGH.md maps every change.
 
 It is kept for reference only. It is never imported, and it does not execute anything itself:

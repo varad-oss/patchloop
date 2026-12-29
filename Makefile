@@ -10,8 +10,8 @@ LOCAL_FLAGS := --concurrency 1 --soft-prompt-tokens 12000 --max-wall-s 900
 
 .PHONY: local-model eval-local setup images test test-docker lint bench eval-smoke eval-pilot eval report view demo mcp clean-containers
 
-setup:
-	uv venv --python 3.13 .venv && uv pip install --python $(PY) -e ".[dev]"
+setup:  ## installs the exact versions in uv.lock (after changing dependencies: uv lock)
+	uv sync --locked --extra dev --python 3.13
 
 images:
 	docker build -q -t patchloop/toy:latest -f $(IMG)/Dockerfile.toy toy_repo

@@ -30,7 +30,7 @@ import threading
 import uuid
 from pathlib import Path
 
-from .base import WORKSPACE, ExecResult, SandboxError
+from .base import WORKSPACE, ExecResult, SandboxError, diff_command, parse_base_commit, patch_or_raise
 
 ALLOWED_DOCKER_SUBCOMMANDS = {"run", "exec", "rm", "create", "cp", "image", "ps", "inspect"}
 GIT = "git -c user.name=patchloop -c user.email=patchloop@localhost -c init.defaultBranch=main"
@@ -64,10 +64,19 @@ def snapshot_dir(image: str, tests_dir: str) -> Path:
     return cache_root() / "tests" / image.replace("/", "_").replace(":", "_") / tests_dir.replace("/", "_")
 
 
+def _make_readable(root: Path) -> None:
+    """a+rX on the snapshot. It is mounted read-only for uid 1000 in the container; on Linux the host owner is a
+    different uid, and mkdtemp creates the folder as 0700, so without this the sandbox cannot read its own tests."""
+    for p in [root, *root.rglob("*")]:
+        if not p.is_symlink():
+            p.chmod(p.stat().st_mode | (0o555 if p.is_dir() else 0o444))
+
+
 def tests_snapshot(image: str, tests_dir: str) -> Path:
     """Copy the image's tests directory to the host once; it is bind-mounted read-only."""
     target = snapshot_dir(image, tests_dir)
     if (target / ".complete").exists():
+        _make_readable(target)  # also repairs a snapshot cached before this fix
         return target
     target.parent.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(dir=target.parent))
@@ -79,6 +88,7 @@ def tests_snapshot(image: str, tests_dir: str) -> Path:
     finally:
         _run_docker(["docker", "rm", "-f", cid])
     (tmp / ".complete").write_text("ok")
+    _make_readable(tmp)
     if target.exists():  # another worker won the race
         return target
     tmp.rename(target)
@@ -94,6 +104,7 @@ class DockerEnv:
         self.limits = (memory, cpus, pids)
         self.name = f"patchloop-{uuid.uuid4().hex[:12]}"
         self.started = False
+        self.base_commit: str | None = None  # kept on the host: the agent cannot change it
 
     # -------------------------------------------------------------- lifecycle
 
@@ -134,11 +145,20 @@ class DockerEnv:
                 self.close()
                 raise SandboxError(f"bug patch did not apply: {r.output[-800:]}")
         # Fresh history: the agent must not be able to `git diff HEAD~1` its way to the answer.
-        r = self.exec(f"rm -rf .git && {GIT} init -q && {GIT} add -A && {GIT} commit -qm base", 60)
-        if r.exit_code != 0:
+        r = self.exec(f"rm -rf .git && {GIT} init -q && {GIT} add -A && {GIT} commit -qm base "
+                      f"&& {GIT} rev-parse HEAD", 60)
+        try:
+            if r.exit_code != 0:
+                raise SandboxError(f"git reset failed: {r.output[-800:]}")
+            self.base_commit = parse_base_commit(r.output)
+        except SandboxError:
             self.close()
-            raise SandboxError(f"git reset failed: {r.output[-800:]}")
+            raise
         return self
+
+    def is_alive(self) -> bool:
+        res = _run_docker(["docker", "inspect", "-f", "{{.State.Running}}", self.name], timeout=30)
+        return res.returncode == 0 and res.stdout.decode().strip() == "true"
 
     def close(self) -> None:
         _run_docker(["docker", "rm", "-f", self.name], timeout=60)
@@ -181,8 +201,9 @@ class DockerEnv:
         return res.stdout.decode("utf-8", errors="replace"), ""
 
     def diff(self) -> str:
-        r = self.exec(f"{GIT} add -A >/dev/null && {GIT} diff --cached --binary", 60)
-        return r.output if r.exit_code == 0 else ""
+        if self.base_commit is None:
+            raise SandboxError("diff() before start(): no starting commit recorded")
+        return patch_or_raise(self.exec(diff_command(GIT, self.base_commit), 60))
 
     def tests_hash(self) -> str:
         """Hash of every file under the tests directory, as seen inside the container."""

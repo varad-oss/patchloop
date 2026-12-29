@@ -1,0 +1,40 @@
+{
+  "instance_id": "toolz__reduceby-compare_flip-001",
+  "trial": 1,
+  "model": "oracle",
+  "toolset": "structured",
+  "stop_reason": "submitted",
+  "steps": 3,
+  "cost_usd": 0.0,
+  "usage": {
+    "input_tokens": 2741,
+    "output_tokens": 60,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0
+  },
+  "wall_s": 0.8,
+  "compactions": 0,
+  "submit_summary": "oracle: reverted the injected bug",
+  "error": "",
+  "tool_errors": 0,
+  "tool_calls": 3,
+  "retries": 0,
+  "patch": "diff --git a/toolz/itertoolz.py b/toolz/itertoolz.py\nindex fccad6d..05c36cc 100644\n--- a/toolz/itertoolz.py\n+++ b/toolz/itertoolz.py\n@@ -619,7 +619,7 @@ def reduceby(key, binop, seq, init=no_default):\n     d = {}\n     for item in seq:\n         k = key(item)\n-        if k in d:\n+        if k not in d:\n             if is_no_default:\n                 d[k] = item\n                 continue\n",
+  "tampered": false,
+  "grade": {
+    "resolved": true,
+    "reason": "resolved",
+    "tampered": false,
+    "applied": true,
+    "f2p_failed": [],
+    "p2p_failed": [],
+    "touched": [
+      "toolz/itertoolz.py"
+    ],
+    "flags": [],
+    "integrity": []
+  },
+  "episode_wall_s": 2.88,
+  "failure_class": null
+}

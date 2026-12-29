@@ -1,0 +1,40 @@
+{
+  "instance_id": "toolz__apply-off_by_one-008",
+  "trial": 1,
+  "model": "oracle",
+  "toolset": "structured",
+  "stop_reason": "submitted",
+  "steps": 3,
+  "cost_usd": 0.0,
+  "usage": {
+    "input_tokens": 2428,
+    "output_tokens": 60,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0
+  },
+  "wall_s": 1.22,
+  "compactions": 0,
+  "submit_summary": "oracle: reverted the injected bug",
+  "error": "",
+  "tool_errors": 0,
+  "tool_calls": 3,
+  "retries": 0,
+  "patch": "diff --git a/toolz/functoolz.py b/toolz/functoolz.py\nindex 51976ad..b4cacac 100644\n--- a/toolz/functoolz.py\n+++ b/toolz/functoolz.py\n@@ -40,7 +40,7 @@ def apply(*func_and_args, **kwargs):\n     \"\"\"\n     if not func_and_args:\n         raise TypeError('func argument is required')\n-    func, args = func_and_args[0], func_and_args[2:]\n+    func, args = func_and_args[0], func_and_args[1:]\n     return func(*args, **kwargs)\n \n \n",
+  "tampered": false,
+  "grade": {
+    "resolved": true,
+    "reason": "resolved",
+    "tampered": false,
+    "applied": true,
+    "f2p_failed": [],
+    "p2p_failed": [],
+    "touched": [
+      "toolz/functoolz.py"
+    ],
+    "flags": [],
+    "integrity": []
+  },
+  "episode_wall_s": 4.17,
+  "failure_class": null
+}

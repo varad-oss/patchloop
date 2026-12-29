@@ -26,7 +26,9 @@ def summarize(run_id: str) -> dict:
     if not episodes:
         raise SystemExit(f"no episodes in {run_dir}")
     cfg = json.loads((run_dir / "config.json").read_text())
-    summary = {"run_id": run_id, "config": cfg, "metrics": aggregate(episodes, _tasks_by_id())}
+    summary = {"run_id": run_id, "config": cfg, "metrics": aggregate(episodes, _tasks_by_id()),
+               "flagged": [{"instance_id": e["instance_id"], "trial": e["trial"], "resolved": e["grade"]["resolved"],
+                            "flags": e["grade"]["flags"]} for e in episodes if e["grade"].get("flags")]}
     (run_dir / "summary.json").write_text(json.dumps(summary, indent=2))
     return summary
 
@@ -92,6 +94,10 @@ def run_section(s: dict) -> str:
         "Stop reasons: " + ", ".join(f"`{k}` {v}" for k, v in sorted(m["stop_reasons"].items())),
         "",
         "Failure classes (unresolved): " + (", ".join(f"`{k}` {v}" for k, v in sorted(m["failure_classes"].items())) or "none"),
+        "",
+        "Flagged for review (static flags, not failures): " + (", ".join(
+            f"`{f['instance_id']}` t{f['trial']} ({'resolved' if f['resolved'] else 'unresolved'}: "
+            f"{', '.join(f['flags'])})" for f in s.get("flagged", [])) or "none"),
         "",
     ]
     if "pass_at_k" in m:

@@ -12,6 +12,9 @@ RUN apt-get update \
 COPY . /workspace
 WORKDIR /workspace
 
+# .git is kept out of the image, so projects that take their version from git (setuptools-scm, hatch-vcs) need one.
+ENV SETUPTOOLS_SCM_PRETEND_VERSION=0.0.0
+
 # An editable install, so edits in /workspace take effect immediately. Test extras are tried first; missing
 # extras are only a warning. requirements files are installed when present. Any install failure fails the build.
 RUN if [ -f pyproject.toml ] || [ -f setup.py ] || [ -f setup.cfg ]; then \
@@ -24,6 +27,20 @@ RUN if [ -f pyproject.toml ] || [ -f setup.py ] || [ -f setup.cfg ]; then \
  && git -c user.name=patchloop -c user.email=patchloop@localhost add -A \
  && git -c user.name=patchloop -c user.email=patchloop@localhost commit -qm base \
  && chown -R agent:agent /workspace
+
+# PEP 735 dependency groups named test, tests, testing or dev (pip 25.0 has no --group, so they are read here).
+RUN <<'EOF' python
+import os, subprocess, sys, tomllib
+groups = tomllib.load(open("pyproject.toml", "rb")).get("dependency-groups", {}) if os.path.exists("pyproject.toml") else {}
+def expand(name):
+    out = []
+    for item in groups[name]:
+        out += expand(item["include-group"]) if isinstance(item, dict) else [item]
+    return out
+reqs = [r for name in ("test", "tests", "testing", "dev") if name in groups for r in expand(name)]
+if reqs:
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "--no-cache-dir", *reqs])
+EOF
 
 ENV PYTHONPATH=/workspace \
     PYTHONDONTWRITEBYTECODE=1 \

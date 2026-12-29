@@ -17,5 +17,7 @@ State: `docs/project/PROGRESS.md`. Decisions: `docs/DECISIONS.md`. Design: `docs
 - No agent frameworks in `src/patchloop/agent/`; `loop.py` stays <= 250 lines.
 - Agent commands only via `DockerEnv` (`_run_docker` asserts it). `--unsafe-local` is toy_repo-only.
 - Never weaken/delete tests; never special-case tasks. Numbers in docs come from `results/` only.
-- Paid runs: pilot first, wait for the user's OK. Secrets only in `.env`.
+- **Free only**, not local only: never a paid API, rented GPU, card-required trial or self-billing free tier. Model runs
+  and benchmarks run in manually started GitHub Actions workflows, the Docker test suite in CI on every push; only
+  editing, linting and quick unit tests run on the laptop. The paid adapters stay in the code but are never used. Secrets only in `.env`.
 - History is append-only (thinking blocks are replayed unchanged); compaction starts a fresh list.

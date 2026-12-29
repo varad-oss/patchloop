@@ -150,6 +150,17 @@ def cmd_report(args) -> int:
     return 0
 
 
+def cmd_regrade(args) -> int:
+    from .evals.regrade import regrade_run
+    from .evals.report import _tasks_by_id, summarize
+
+    r = regrade_run(args.source, args.dest, _tasks_by_id(), concurrency=args.concurrency)
+    summarize(args.dest)
+    print(f"{args.dest}: resolved {r['resolved_before']} -> {r['resolved_after']} of {r['episodes']}; "
+          f"{len(r['changed'])} changed, {len(r['flagged'])} flagged. Details: results/{args.dest}/regrade.json")
+    return 0
+
+
 def cmd_replay(args) -> int:
     from .evals.replay import render_gif
 
@@ -169,6 +180,25 @@ def cmd_mcp_prepare(args) -> int:
     server = shlex.quote(str(Path(sys.executable).parent / "patchloop-mcp"))
     print(f"\nAdd it to Claude Code:\n  claude mcp add patchloop -- {server} --repo {shlex.quote(cfg['repo'])}")
     return 0
+
+
+def cmd_compare(args) -> int:
+    from .evals.paired import compare_both_ways
+    from .evals.runner import load_episodes
+
+    r = compare_both_ways(load_episodes(args.a), load_episodes(args.b))
+    for name, c in r.items():
+        lo, hi = c["ci95"]
+        print(f"{name}: {c['tasks']} tasks, {args.a} {c['rate_a']:.1%} vs {args.b} {c['rate_b']:.1%}, "
+              f"difference {c['diff']:+.1%} (95% CI {lo:+.1%} to {hi:+.1%}, resampling tasks); "
+              f"better on {c['a_better']} vs {c['b_better']} tasks, sign test p={c['sign_test_p']:.3f}")
+    return 0
+
+
+def cmd_doctor(args) -> int:
+    from .doctor import run_doctor
+
+    return run_doctor(Path(args.repo) if args.repo else None)
 
 
 def cmd_progress(args) -> int:
@@ -225,6 +255,12 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--all", action="store_true")
     r.set_defaults(fn=cmd_report)
 
+    rg = sub.add_parser("regrade", help="grade a finished run's saved patches again, into a new run folder")
+    rg.add_argument("--from", dest="source", required=True, help="run to read, e.g. E1 (never modified)")
+    rg.add_argument("--to", dest="dest", required=True, help="new run id, e.g. regrade-E1")
+    rg.add_argument("--concurrency", type=int, default=4)
+    rg.set_defaults(fn=cmd_regrade)
+
     rp = sub.add_parser("replay", help="render one trajectory as an animated GIF")
     rp.add_argument("--run-id", default="E1")
     rp.add_argument("--episode", default="toolz__keyfilter-negate_condition-009")
@@ -236,6 +272,15 @@ def main(argv: list[str] | None = None) -> int:
     mp.add_argument("--tests-dir", help="tests directory, relative to the repo (default: detected)")
     mp.add_argument("--test-cmd", help="test command (default: python -m pytest -p no:cacheprovider <tests-dir>)")
     mp.set_defaults(fn=cmd_mcp_prepare)
+
+    cp = sub.add_parser("compare", help="task-level paired comparison of two runs (trials averaged per task)")
+    cp.add_argument("a")
+    cp.add_argument("b")
+    cp.set_defaults(fn=cmd_compare)
+
+    dr = sub.add_parser("doctor", help="check Docker, the sandbox image, the tests folder and permissions")
+    dr.add_argument("repo", nargs="?", help="a repository prepared with mcp-prepare (default: the toy demo)")
+    dr.set_defaults(fn=cmd_doctor)
 
     pr = sub.add_parser("progress", help="live terminal dashboard (read-only) for running experiments")
     pr.add_argument("--runs", nargs="+", default=["effort-low-r3:5", "E1:36", "E2:36"],

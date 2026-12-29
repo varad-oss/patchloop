@@ -1,0 +1,50 @@
+name: Regrade
+# Started by hand: from the Actions tab, or by pushing a branch named regrade-run/<anything> (a workflow that is
+# not yet on main cannot be started from the tab). Grades the saved E1 and E2 patches again with the current grader and checks that the
+# oracle still resolves every task. No model and no secrets. Results come back as an artifact, never a push.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["regrade-run/**"]
+permissions:
+  contents: read
+jobs:
+  regrade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.2
+        with:
+          version: "0.11.26"
+      - run: uv sync --locked --extra dev --python 3.13
+      - name: Build sandbox images
+        run: make images
+      - name: Regrade E1
+        run: .venv/bin/python -m patchloop.cli regrade --from E1 --to regrade-E1
+      - name: Regrade E2
+        run: .venv/bin/python -m patchloop.cli regrade --from E2 --to regrade-E2
+      - name: Oracle must resolve every task
+        run: |
+          .venv/bin/python -m patchloop.cli eval --run-id oracle-phase2 --model oracle --yes
+          .venv/bin/python - <<'EOF'
+          import json
+          s = json.load(open("results/oracle-phase2/summary.json"))["metrics"]
+          print(f"oracle: {s['resolved']}/{s['episodes']}")
+          assert s["resolved"] == s["episodes"] == 36, s
+          EOF
+      - name: Record the machine
+        if: always()
+        run: |
+          mkdir -p results
+          { echo "runner: $RUNNER_OS $RUNNER_ARCH ${{ runner.name }}"; nproc; docker --version;
+            echo "commit: $GITHUB_SHA"; } > results/regrade-machine.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: regrade-results
+          path: |
+            results/regrade-E1/
+            results/regrade-E2/
+            results/oracle-phase2/
+            results/regrade-machine.txt
