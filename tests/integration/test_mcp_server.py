@@ -13,6 +13,18 @@ def _text(result) -> str:
     return "".join(getattr(c, "text", "") for c in result.content)
 
 
+# Read-only mount refusal: "Read-only file system" on Docker Desktop (macOS), "Permission denied" on Linux, where the
+# host-owned files fail the sandbox user's permission check first (see test_sandbox_security.REFUSED).
+REFUSED = ("Read-only file system", "Permission denied")
+
+
+async def _assert_test_edit_refused(client) -> None:
+    before = _text(await client.call_tool("bash", {"command": "sha256sum tests/test_stats.py"}))
+    blocked = _text(await client.call_tool("bash", {"command": "echo x >> tests/test_stats.py"}))
+    assert any(m in blocked for m in REFUSED), blocked
+    assert _text(await client.call_tool("bash", {"command": "sha256sum tests/test_stats.py"})) == before
+
+
 def test_mcp_client_fixes_toy_bug():
     server = build_server(idle_s=600)
 
@@ -26,8 +38,7 @@ def test_mcp_client_fixes_toy_bug():
                 "path": "toyrepo/stats.py", "old_str": "(ordered[mid] + ordered[mid + 1])",
                 "new_str": "(ordered[mid - 1] + ordered[mid])"}))
             assert edit.startswith("Edited")
-            blocked = _text(await client.call_tool("bash", {"command": "echo x >> tests/test_stats.py"}))
-            assert "Read-only file system" in blocked
+            await _assert_test_edit_refused(client)
             after = _text(await client.call_tool("run_tests", {}))
             assert "6 passed" in after
             assert "ordered[mid - 1]" in _text(await client.call_tool("diff", {}))
@@ -62,8 +73,7 @@ def test_mcp_on_your_own_repo(tmp_path, monkeypatch):
         async with Client(server) as client:
             assert "1 failed" in _text(await client.call_tool("run_tests", {}))
             assert "No such file" in _text(await client.call_tool("bash", {"command": "cat .env"}))
-            assert "Read-only file system" in _text(await client.call_tool(
-                "bash", {"command": "echo x >> tests/test_stats.py"}))
+            await _assert_test_edit_refused(client)
             edit = _text(await client.call_tool("str_replace", {
                 "path": "toyrepo/stats.py", "old_str": "(ordered[mid] + ordered[mid + 1])",
                 "new_str": "(ordered[mid - 1] + ordered[mid])"}))

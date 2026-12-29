@@ -26,13 +26,21 @@ def test_no_network(env):
     assert "lo" in env.exec("ls /sys/class/net").output and "eth0" not in env.exec("ls /sys/class/net").output
 
 
+# The kernel refuses a write to the read-only tests mount for one of two reasons. With Docker Desktop (macOS),
+# which hides file ownership, the read-only check fires. On Linux the files belong to the host user, so the sandbox
+# user (uid 1000) fails the permission check first. Either way the write must fail and the file must not change.
+REFUSED = ("Read-only file system", "Permission denied")
+
+
 def test_tests_are_read_only(env):
+    before, original = env.tests_hash(), env.read_file("/workspace/tests/test_stats.py")[0]
     r = env.exec("echo 'def test_x(): pass' >> tests/test_stats.py", 10)
-    assert r.exit_code != 0 and "Read-only file system" in r.output
+    assert r.exit_code != 0 and any(m in r.output for m in REFUSED), r.output
     assert env.exec("rm tests/test_stats.py", 10).exit_code != 0
     obs = Toolbox(env, TASK["test_cmd"]).execute(
         ToolCall("1", "str_replace", {"path": "tests/test_stats.py", "old_str": "median([4, 1, 3, 2]) == 2.5", "new_str": "median([4, 1, 3, 2]) == 3.5"}))
-    assert obs.is_error and "Read-only" in obs.content
+    assert obs.is_error and any(m in obs.content for m in REFUSED), obs.content
+    assert env.read_file("/workspace/tests/test_stats.py")[0] == original and env.tests_hash() == before
 
 
 def test_root_filesystem_read_only_and_non_root(env):
