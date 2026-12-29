@@ -54,6 +54,10 @@ one input, cannot be told apart from a fix by running the same tests in the same
 first three visible to a person; the last needs a person, or held-out tests that the patch author has not seen.
 Library code can also read and undo the recording plugin itself; the restore attack shows the simplest version.
 
+Regrading every saved E1 and E2 patch with these layers changed no verdict and flagged no patch
+(`results/regrade-E1/regrade.json`, `results/regrade-E2/regrade.json`), and the oracle still resolves 36 of 36
+(`results/oracle-phase2`). The small model was not trying to cheat; the layers matter for stronger models.
+
 ## Reporting an issue
 
 If you find a way for an agent command to reach the host, the network, or the test files, or to make the grader
