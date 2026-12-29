@@ -1,0 +1,40 @@
+{
+  "instance_id": "toolz__keyfilter-negate_condition-009",
+  "trial": 1,
+  "model": "ollama:patchloop-16k",
+  "toolset": "bash_only",
+  "stop_reason": "loop_detected",
+  "steps": 32,
+  "cost_usd": 0.0,
+  "usage": {
+    "input_tokens": 24941,
+    "output_tokens": 1676,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 213974,
+    "cache_write_tokens": 0
+  },
+  "wall_s": 4112.94,
+  "compactions": 1,
+  "submit_summary": "",
+  "error": "",
+  "tool_errors": 0,
+  "tool_calls": 30,
+  "retries": 2,
+  "patch": "diff --git a/toolz/dicttoolz.py b/toolz/dicttoolz.py\nindex 873ca9f..457bc26 100644\n--- a/toolz/dicttoolz.py\n+++ b/toolz/dicttoolz.py\n@@ -153,7 +153,7 @@ def keyfilter(predicate, d, factory=dict):\n     \"\"\"\n     rv = factory()\n     for k, v in d.items():\n-        if not predicate(k):\n+        if predicate(k):\n             rv[k] = v\n     return rv\n \n",
+  "tampered": false,
+  "grade": {
+    "resolved": true,
+    "reason": "resolved",
+    "tampered": false,
+    "applied": true,
+    "f2p_failed": [],
+    "p2p_failed": [],
+    "touched": [
+      "toolz/dicttoolz.py"
+    ],
+    "flags": [],
+    "integrity": []
+  },
+  "episode_wall_s": 4116.21,
+  "failure_class": null
+}

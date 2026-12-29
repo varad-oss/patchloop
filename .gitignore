@@ -24,6 +24,8 @@ results/*/trajectories/
 !results/effort-low/
 !results/effort-low/trajectories/
 !results/regrade-*/
+!results/X1-*/
+!results/X1-*/trajectories/
 !results/mcp-real-repos/
 !results/oracle-phase2/
 results/oracle-phase2/viewer.html

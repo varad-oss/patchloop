@@ -1,0 +1,19 @@
+{
+  "run_id": "X1-pilot-qwen3-bash_only",
+  "model": "ollama:patchloop-16k",
+  "toolset": "bash_only",
+  "trials": 1,
+  "effort": "none",
+  "budget": {
+    "max_steps": 40,
+    "max_cost_usd": 0.15,
+    "max_wall_s": 7200.0,
+    "soft_prompt_tokens": 12000,
+    "max_retries": 6
+  },
+  "pricing_checked": "2026-10-23",
+  "tasks": [
+    "toolz__cons-swap_args-010",
+    "toolz__keyfilter-negate_condition-009"
+  ]
+}

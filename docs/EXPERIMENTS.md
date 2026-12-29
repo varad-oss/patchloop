@@ -48,3 +48,25 @@ If the effect shrinks or flips for M2, that is the headline and is reported firs
   Ollama, and are from different families than Qwen.
 - A free API model (Gemini on a project with no billing account): needs your real limits from the provider's
   console before any request is sent.
+
+## Amendment 2026-12-29: pilot result and the settings it fixes
+
+Pilot: run [52495688698](https://github.com/varad-oss/patchloop/actions/runs/52495688698), commit `78bb739`,
+`qwen3:8b` (digest `500a1f067a9f`), Ollama 0.40.26, Intel Xeon 6975P-C x 4, 15 GB. Tasks
+`toolz__keyfilter-negate_condition-009` and `toolz__cons-swap_args-010`, both toolsets, 1 trial
+(`results/X1-pilot-qwen3-*`). These 4 episodes are development data and are not part of any reported result.
+
+| | value |
+| --- | --- |
+| minutes per episode, mean / max | 32.2 / 68.5 |
+| seconds per step | 87 |
+| output tokens per second of wall time (prefill, tests and tools included) | 0.60 |
+| episodes that hit the 7,200 s limit | 0 of 4 |
+
+Projected: one trial of one model is 72 episodes, about 39 runner-hours. With one task per job (36 jobs, 20 at
+once) that is about 2 to 4 hours of wall time. All of X1 (2 models x 3 trials) is about 230 runner-hours, roughly
+12 to 20 hours of wall time. Four episodes are a small sample, so these are rough.
+
+Fixed from this: 7,200 s per episode for both toolsets (the slowest pilot episode used 4,113 s; at the slowest
+pilot pace a full 40 steps take about 5,100 s), and one task per job, so a job (two episodes) stays well under
+GitHub's 6-hour limit.
