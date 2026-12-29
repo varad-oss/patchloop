@@ -23,6 +23,9 @@ on:
       rpd:
         description: "client-side requests per day (0: let the provider's 429 decide)"
         default: "0"
+      effort:
+        description: "thinking effort: low, or none for models without thinking (Gemma)"
+        default: "low"
       resume_run_id:
         description: "id of an earlier Gemini run whose results to continue (optional)"
         default: ""
@@ -40,6 +43,7 @@ jobs:
       PATCHLOOP_RPM: ${{ inputs.rpm }}
       PATCHLOOP_RPD: ${{ inputs.rpd }}
       WANT_MODEL: ${{ inputs.model }}
+      EFFORT: ${{ inputs.effort }}
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.3.2
@@ -93,7 +97,7 @@ jobs:
             for toolset in structured bash_only; do
               code=0
               .venv/bin/python -m patchloop.cli eval --run-id "$PREFIX-$toolset" --model "gemini:$MODEL" \
-                --toolset "$toolset" --effort low --concurrency 1 --soft-prompt-tokens 12000 --max-wall-s 1800 \
+                --toolset "$toolset" --effort "$EFFORT" --concurrency 1 --soft-prompt-tokens 12000 --max-wall-s 1800 \
                 --trials "$TRIALS" --task "$t" --yes || code=$?
               if [ "$code" = 75 ]; then echo "daily quota used up: stopping; resume after midnight Pacific"; exit 0; fi
             done
