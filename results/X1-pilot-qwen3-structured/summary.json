@@ -1,0 +1,96 @@
+{
+  "run_id": "X1-pilot-qwen3-structured",
+  "config": {
+    "run_id": "X1-pilot-qwen3-structured",
+    "model": "ollama:patchloop-16k",
+    "toolset": "structured",
+    "trials": 1,
+    "effort": "none",
+    "budget": {
+      "max_steps": 40,
+      "max_cost_usd": 0.15,
+      "max_wall_s": 7200.0,
+      "soft_prompt_tokens": 12000,
+      "max_retries": 6
+    },
+    "pricing_checked": "2026-10-23",
+    "tasks": [
+      "toolz__cons-swap_args-010",
+      "toolz__keyfilter-negate_condition-009"
+    ]
+  },
+  "metrics": {
+    "episodes": 2,
+    "tasks": 2,
+    "resolved": 1,
+    "resolve_rate": 0.5,
+    "wilson95": [
+      0.09453120463920084,
+      0.9054687953607992
+    ],
+    "steps_mean": 8.5,
+    "steps_median": 8.5,
+    "cost_mean": 0.0,
+    "cost_median": 0.0,
+    "cost_total": 0.0,
+    "wall_mean_s": 978.51,
+    "wall_median_s": 978.51,
+    "tokens_mean": {
+      "input_tokens": 6473.5,
+      "output_tokens": 359.0,
+      "thinking_tokens": 0.0,
+      "cache_read_tokens": 29215.0,
+      "cache_write_tokens": 0.0
+    },
+    "compactions_total": 0,
+    "episodes_with_compaction": 0,
+    "stop_reasons": {
+      "submitted": 1,
+      "loop_detected": 1
+    },
+    "failure_classes": {
+      "budget_exhausted": 1
+    },
+    "by_difficulty": {
+      "repo": {
+        "toolz": {
+          "n": 2,
+          "resolved": 1
+        }
+      },
+      "strategy": {
+        "ast": {
+          "n": 2,
+          "resolved": 1
+        }
+      },
+      "mutation": {
+        "negate_condition": {
+          "n": 1,
+          "resolved": 0
+        },
+        "swap_args": {
+          "n": 1,
+          "resolved": 1
+        }
+      },
+      "n_fail": {
+        "1": {
+          "n": 1,
+          "resolved": 1
+        },
+        "2-5": {
+          "n": 1,
+          "resolved": 0
+        }
+      },
+      "func_named_in_test": {
+        "True": {
+          "n": 2,
+          "resolved": 1
+        }
+      }
+    }
+  },
+  "flagged": []
+}

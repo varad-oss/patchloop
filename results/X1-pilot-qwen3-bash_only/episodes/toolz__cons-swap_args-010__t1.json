@@ -1,0 +1,37 @@
+{
+  "instance_id": "toolz__cons-swap_args-010",
+  "trial": 1,
+  "model": "ollama:patchloop-16k",
+  "toolset": "bash_only",
+  "stop_reason": "step_limit",
+  "steps": 40,
+  "cost_usd": 0.0,
+  "usage": {
+    "input_tokens": 12810,
+    "output_tokens": 2212,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 174124,
+    "cache_write_tokens": 0
+  },
+  "wall_s": 1650.02,
+  "compactions": 0,
+  "submit_summary": "",
+  "error": "",
+  "tool_errors": 0,
+  "tool_calls": 28,
+  "retries": 0,
+  "patch": "",
+  "tampered": false,
+  "grade": {
+    "resolved": false,
+    "reason": "empty_patch",
+    "tampered": false,
+    "applied": false,
+    "f2p_failed": [],
+    "p2p_failed": [],
+    "touched": [],
+    "flags": []
+  },
+  "episode_wall_s": 1650.69,
+  "failure_class": "budget_exhausted"
+}
