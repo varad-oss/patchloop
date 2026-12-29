@@ -27,7 +27,7 @@ jobs:
         run: |
           mkdir -p out
           name=$(basename ${{ matrix.repo }})
-          .venv/bin/python scripts/try_mcp_repo.py target "out/$name.json" 2>&1 | tail -40
+          .venv/bin/python scripts/try_mcp_repo.py target "out/$name.json" 2>&1 | tail -150
           cat "out/$name.json"
       - uses: actions/upload-artifact@v7
         if: always()

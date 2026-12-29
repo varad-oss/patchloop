@@ -12,6 +12,9 @@ RUN apt-get update \
 COPY . /workspace
 WORKDIR /workspace
 
+# .git is kept out of the image, so projects that take their version from git (setuptools-scm, hatch-vcs) need one.
+ENV SETUPTOOLS_SCM_PRETEND_VERSION=0.0.0
+
 # An editable install, so edits in /workspace take effect immediately. Test extras are tried first; missing
 # extras are only a warning. requirements files are installed when present. Any install failure fails the build.
 RUN if [ -f pyproject.toml ] || [ -f setup.py ] || [ -f setup.cfg ]; then \
