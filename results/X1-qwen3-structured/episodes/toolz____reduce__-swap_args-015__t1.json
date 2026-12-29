@@ -1,0 +1,46 @@
+{
+  "instance_id": "toolz____reduce__-swap_args-015",
+  "trial": 1,
+  "model": "ollama:patchloop-16k",
+  "toolset": "structured",
+  "stop_reason": "step_limit",
+  "steps": 40,
+  "cost_usd": 0.0,
+  "usage": {
+    "input_tokens": 16531,
+    "output_tokens": 3011,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 262449,
+    "cache_write_tokens": 0
+  },
+  "wall_s": 4652.36,
+  "compactions": 1,
+  "submit_summary": "",
+  "error": "",
+  "tool_errors": 14,
+  "tool_calls": 40,
+  "retries": 1,
+  "patch": "diff --git a/toolz/functoolz.py b/toolz/functoolz.py\nindex b2ce688..65eb373 100644\n--- a/toolz/functoolz.py\n+++ b/toolz/functoolz.py\n@@ -356,11 +356,11 @@ class curry:\n             attrs = []\n             obj = import_module(modname)\n             for attr in qualname.split('.'):\n-                if isinstance(curry, obj):\n+                if isinstance(curry, type(curry)):\n                     attrs.append('func')\n-                    obj = obj.func\n-                obj = getattr(obj, attr, None)\n-                if obj is None:\n+                    curry = curry.func\n+                curry = getattr(curry, attr, None)\n+                if curry is None:\n                     break\n                 attrs.append(attr)\n             if isinstance(obj, curry) and obj.func is func:\n",
+  "tampered": false,
+  "grade": {
+    "resolved": false,
+    "reason": "fail_to_pass_still_failing",
+    "tampered": false,
+    "applied": true,
+    "f2p_failed": [
+      "toolz/tests/test_serialization.py::test_curried_bad_qualname",
+      "toolz/tests/test_serialization.py::test_curried_exceptions",
+      "toolz/tests/test_serialization.py::test_curried_qualname",
+      "toolz/tests/test_serialization.py::test_curry",
+      "toolz/tests/test_serialization.py::test_flip"
+    ],
+    "p2p_failed": [],
+    "touched": [
+      "toolz/functoolz.py"
+    ],
+    "flags": [],
+    "integrity": []
+  },
+  "episode_wall_s": 4659.44,
+  "failure_class": "budget_exhausted"
+}

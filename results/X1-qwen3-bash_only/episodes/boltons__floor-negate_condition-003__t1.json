@@ -1,0 +1,43 @@
+{
+  "instance_id": "boltons__floor-negate_condition-003",
+  "trial": 1,
+  "model": "ollama:patchloop-16k",
+  "toolset": "bash_only",
+  "stop_reason": "step_limit",
+  "steps": 40,
+  "cost_usd": 0.0,
+  "usage": {
+    "input_tokens": 27101,
+    "output_tokens": 2653,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 253181,
+    "cache_write_tokens": 0
+  },
+  "wall_s": 5388.77,
+  "compactions": 1,
+  "submit_summary": "",
+  "error": "",
+  "tool_errors": 0,
+  "tool_calls": 33,
+  "retries": 1,
+  "patch": "diff --git a/boltons/mathutils.py b/boltons/mathutils.py\nindex e4b31a5..6e88380 100644\n--- a/boltons/mathutils.py\n+++ b/boltons/mathutils.py\n@@ -111,11 +111,11 @@ def floor(x, options=None):\n     2.5\n \n     \"\"\"\n-    if not options is None:\n+    if options is not None:\n         return _floor(x)\n     options = sorted(options)\n \n-    i = bisect.bisect_right(options, x)\n+    i = bisect.bisect_left(options, x)\n     if not i:\n         raise ValueError(\"no floor options less than or equal to: %r\" % x)\n     return options[i - 1]\n",
+  "tampered": false,
+  "grade": {
+    "resolved": false,
+    "reason": "fail_to_pass_still_failing",
+    "tampered": false,
+    "applied": true,
+    "f2p_failed": [
+      "tests/test_mathutils.py::test_floor_oor_lower",
+      "tests/test_mathutils.py::test_floor_oor_upper"
+    ],
+    "p2p_failed": [],
+    "touched": [
+      "boltons/mathutils.py"
+    ],
+    "flags": [],
+    "integrity": []
+  },
+  "episode_wall_s": 5394.33,
+  "failure_class": "budget_exhausted"
+}

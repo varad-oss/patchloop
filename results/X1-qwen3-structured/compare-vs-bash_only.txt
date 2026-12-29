@@ -1,0 +1,2 @@
+all: 36 tasks, X1-qwen3-structured 30.6% vs X1-qwen3-bash_only 5.6%, difference +25.0% (95% CI +11.1% to +38.9%, resampling tasks); better on 9 vs 0 tasks, sign test p=0.004
+held_out: 31 tasks, X1-qwen3-structured 29.0% vs X1-qwen3-bash_only 3.2%, difference +25.8% (95% CI +9.7% to +41.9%, resampling tasks); better on 8 vs 0 tasks, sign test p=0.008

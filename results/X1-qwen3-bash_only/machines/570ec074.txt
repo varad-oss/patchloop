@@ -1,0 +1,10 @@
+shard: boltons__singularize-negate_condition-008
+commit: 78bb739782e64f2e960ea8c3a4b3aa634c683779
+runner: GitHub Actions 1000002049 Linux X64
+cpu: AMD EPYC 9V74 80-Core Processor x 4
+memory: 15 GB
+ollama: {"version":"0.40.26"}
+model: qwen3:8b
+NAME                    ID              SIZE      MODIFIED    
+patchloop-16k:latest    a7e33c9e82f6    5.2 GB    2 hours ago    
+qwen3:8b                500a1f067a9f    5.2 GB    2 hours ago    

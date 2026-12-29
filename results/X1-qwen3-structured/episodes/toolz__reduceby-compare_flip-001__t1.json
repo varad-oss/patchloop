@@ -1,0 +1,37 @@
+{
+  "instance_id": "toolz__reduceby-compare_flip-001",
+  "trial": 1,
+  "model": "ollama:patchloop-16k",
+  "toolset": "structured",
+  "stop_reason": "loop_detected",
+  "steps": 12,
+  "cost_usd": 0.0,
+  "usage": {
+    "input_tokens": 12544,
+    "output_tokens": 502,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 32881,
+    "cache_write_tokens": 0
+  },
+  "wall_s": 1014.49,
+  "compactions": 0,
+  "submit_summary": "",
+  "error": "",
+  "tool_errors": 1,
+  "tool_calls": 12,
+  "retries": 0,
+  "patch": "",
+  "tampered": false,
+  "grade": {
+    "resolved": false,
+    "reason": "empty_patch",
+    "tampered": false,
+    "applied": false,
+    "f2p_failed": [],
+    "p2p_failed": [],
+    "touched": [],
+    "flags": []
+  },
+  "episode_wall_s": 1018.75,
+  "failure_class": "budget_exhausted"
+}

@@ -1,0 +1,42 @@
+{
+  "instance_id": "toolz___is_arity-change_constant-005",
+  "trial": 1,
+  "model": "ollama:patchloop-16k",
+  "toolset": "bash_only",
+  "stop_reason": "step_limit",
+  "steps": 40,
+  "cost_usd": 0.0,
+  "usage": {
+    "input_tokens": 10558,
+    "output_tokens": 1984,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 133017,
+    "cache_write_tokens": 0
+  },
+  "wall_s": 1683.59,
+  "compactions": 0,
+  "submit_summary": "",
+  "error": "",
+  "tool_errors": 0,
+  "tool_calls": 23,
+  "retries": 0,
+  "patch": "diff --git a/toolz/signatures.py b/toolz/signatures.py\nnew file mode 100644\nindex 0000000..c0de29a\n--- /dev/null\n+++ b/toolz/signatures.py\n@@ -0,0 +1,2 @@\n+def _is_arity(arity, all):\n+    return True if all else None\n",
+  "tampered": false,
+  "grade": {
+    "resolved": false,
+    "reason": "fail_to_pass_still_failing",
+    "tampered": false,
+    "applied": true,
+    "f2p_failed": [
+      "toolz/tests/test_signatures.py::test_for_coverage"
+    ],
+    "p2p_failed": [],
+    "touched": [
+      "toolz/signatures.py"
+    ],
+    "flags": [],
+    "integrity": []
+  },
+  "episode_wall_s": 1686.37,
+  "failure_class": "budget_exhausted"
+}
