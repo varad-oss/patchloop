@@ -1,0 +1,84 @@
+{
+  "run_id": "X1-qwen3-structured",
+  "config": {
+    "run_id": "X1-qwen3-structured",
+    "model": "ollama:patchloop-16k",
+    "toolset": "structured",
+    "trials": 1,
+    "effort": "none",
+    "budget": {
+      "max_steps": 40,
+      "max_cost_usd": 0.15,
+      "max_wall_s": 7200.0,
+      "soft_prompt_tokens": 12000,
+      "max_retries": 6
+    },
+    "pricing_checked": "2026-10-23",
+    "tasks": [
+      "boltons__human_readable_list-remove_guard-005"
+    ]
+  },
+  "metrics": {
+    "episodes": 1,
+    "tasks": 1,
+    "resolved": 1,
+    "resolve_rate": 1.0,
+    "wilson95": [
+      0.2065493117918027,
+      1.0
+    ],
+    "steps_mean": 6.0,
+    "steps_median": 6,
+    "cost_mean": 0.0,
+    "cost_median": 0.0,
+    "cost_total": 0.0,
+    "wall_mean_s": 261.52,
+    "wall_median_s": 261.52,
+    "tokens_mean": {
+      "input_tokens": 4028.0,
+      "output_tokens": 455.0,
+      "thinking_tokens": 0.0,
+      "cache_read_tokens": 13069.0,
+      "cache_write_tokens": 0.0
+    },
+    "compactions_total": 0,
+    "episodes_with_compaction": 0,
+    "stop_reasons": {
+      "submitted": 1
+    },
+    "failure_classes": {},
+    "by_difficulty": {
+      "repo": {
+        "boltons": {
+          "n": 1,
+          "resolved": 1
+        }
+      },
+      "strategy": {
+        "ast": {
+          "n": 1,
+          "resolved": 1
+        }
+      },
+      "mutation": {
+        "remove_guard": {
+          "n": 1,
+          "resolved": 1
+        }
+      },
+      "n_fail": {
+        "1": {
+          "n": 1,
+          "resolved": 1
+        }
+      },
+      "func_named_in_test": {
+        "True": {
+          "n": 1,
+          "resolved": 1
+        }
+      }
+    }
+  },
+  "flagged": []
+}

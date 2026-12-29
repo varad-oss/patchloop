@@ -1,0 +1,40 @@
+{
+  "instance_id": "toolz__get-compare_flip-007",
+  "trial": 1,
+  "model": "ollama:patchloop-16k",
+  "toolset": "structured",
+  "stop_reason": "submitted",
+  "steps": 15,
+  "cost_usd": 0.0,
+  "usage": {
+    "input_tokens": 7078,
+    "output_tokens": 1304,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 42161,
+    "cache_write_tokens": 0
+  },
+  "wall_s": 851.08,
+  "compactions": 0,
+  "submit_summary": "The `get` function in `toolz/itertoolz.py` was not returning the default value when a key was not found in a dictionary. The issue was fixed by modifying the `except` block to return the default value when a `KeyError` occurs. This ensures that the function behaves as expected and passes the test suite.",
+  "error": "",
+  "tool_errors": 5,
+  "tool_calls": 14,
+  "retries": 0,
+  "patch": "diff --git a/toolz/itertoolz.py b/toolz/itertoolz.py\nindex 365000c..d1dfcec 100644\n--- a/toolz/itertoolz.py\n+++ b/toolz/itertoolz.py\n@@ -463,9 +463,9 @@ def get(ind, seq, default=no_default):\n             raise\n     except (KeyError, IndexError):  # we know `ind` is not a list\n         if default != no_default:\n-            raise\n-        else:\n             return default\n+        else:\n+            raise\n \n \n def concat(seqs):\n",
+  "tampered": false,
+  "grade": {
+    "resolved": true,
+    "reason": "resolved",
+    "tampered": false,
+    "applied": true,
+    "f2p_failed": [],
+    "p2p_failed": [],
+    "touched": [
+      "toolz/itertoolz.py"
+    ],
+    "flags": [],
+    "integrity": []
+  },
+  "episode_wall_s": 860.82,
+  "failure_class": null
+}

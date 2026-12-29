@@ -1,0 +1,10 @@
+shard: toolz__keyfilter-negate_condition-009
+commit: 78bb739782e64f2e960ea8c3a4b3aa634c683779
+runner: GitHub Actions 1000002041 Linux X64
+cpu: AMD EPYC 9V74 80-Core Processor x 4
+memory: 15 GB
+ollama: {"version":"0.40.26"}
+model: qwen3:8b
+NAME                    ID              SIZE      MODIFIED    
+patchloop-16k:latest    a7e33c9e82f6    5.2 GB    4 hours ago    
+qwen3:8b                500a1f067a9f    5.2 GB    4 hours ago    

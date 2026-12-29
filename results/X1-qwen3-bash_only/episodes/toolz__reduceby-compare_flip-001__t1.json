@@ -1,0 +1,44 @@
+{
+  "instance_id": "toolz__reduceby-compare_flip-001",
+  "trial": 1,
+  "model": "ollama:patchloop-16k",
+  "toolset": "bash_only",
+  "stop_reason": "step_limit",
+  "steps": 40,
+  "cost_usd": 0.0,
+  "usage": {
+    "input_tokens": 34497,
+    "output_tokens": 3357,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 263929,
+    "cache_write_tokens": 0
+  },
+  "wall_s": 5061.81,
+  "compactions": 1,
+  "submit_summary": "",
+  "error": "",
+  "tool_errors": 0,
+  "tool_calls": 36,
+  "retries": 1,
+  "patch": "diff --git a/toolz/itertoolz.py b/toolz/itertoolz.py\nindex fccad6d..90ff25c 100644\n--- a/toolz/itertoolz.py\n+++ b/toolz/itertoolz.py\n@@ -1,4 +1,5 @@\n import itertools\n+from collections import defaultdict\n import heapq\n import collections\n import operator\n@@ -616,7 +617,7 @@ def reduceby(key, binop, seq, init=no_default):\n         init = lambda: _init\n     if not callable(key):\n         key = getter(key)\n-    d = {}\n+    d = defaultdict(lambda: init() if callable(init) else lambda: init)\n     for item in seq:\n         k = key(item)\n         if k in d:\n",
+  "tampered": false,
+  "grade": {
+    "resolved": false,
+    "reason": "fail_to_pass_still_failing",
+    "tampered": false,
+    "applied": true,
+    "f2p_failed": [
+      "toolz/tests/test_itertoolz.py::test_reduce_by_callable_default",
+      "toolz/tests/test_itertoolz.py::test_reduce_by_init",
+      "toolz/tests/test_itertoolz.py::test_reduceby"
+    ],
+    "p2p_failed": [],
+    "touched": [
+      "toolz/itertoolz.py"
+    ],
+    "flags": [],
+    "integrity": []
+  },
+  "episode_wall_s": 5064.76,
+  "failure_class": "budget_exhausted"
+}

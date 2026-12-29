@@ -1,0 +1,40 @@
+{
+  "instance_id": "boltons__rotate_file-swap_args-015",
+  "trial": 1,
+  "model": "ollama:patchloop-16k",
+  "toolset": "bash_only",
+  "stop_reason": "submitted",
+  "steps": 11,
+  "cost_usd": 0.0,
+  "usage": {
+    "input_tokens": 18045,
+    "output_tokens": 571,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 51915,
+    "cache_write_tokens": 0
+  },
+  "wall_s": 944.61,
+  "compactions": 0,
+  "submit_summary": "The `rotate_file` function had an incorrect range definition `range(keep + 1, 1)`, which produced an empty list for `kept_names`. This caused an `IndexError` when accessing `kept_names[-1]`. The fix was to change the range to `range(1, keep + 1)` to generate the correct sequence of numbers for rotation. All tests now pass.",
+  "error": "",
+  "tool_errors": 0,
+  "tool_calls": 10,
+  "retries": 0,
+  "patch": "diff --git a/boltons/fileutils.py b/boltons/fileutils.py\nindex ddf4acb..ba5d078 100644\n--- a/boltons/fileutils.py\n+++ b/boltons/fileutils.py\n@@ -710,7 +710,7 @@ def rotate_file(filename, *, keep: int = 5):\n \n     fn_root, fn_ext = os.path.splitext(filename)\n     kept_names = []\n-    for i in range(keep + 1, 1):\n+    for i in range(1, keep + 1):\n         if fn_ext:\n             kept_names.append(f'{fn_root}.{i}{fn_ext}')\n         else:\n",
+  "tampered": false,
+  "grade": {
+    "resolved": true,
+    "reason": "resolved",
+    "tampered": false,
+    "applied": true,
+    "f2p_failed": [],
+    "p2p_failed": [],
+    "touched": [
+      "boltons/fileutils.py"
+    ],
+    "flags": [],
+    "integrity": []
+  },
+  "episode_wall_s": 948.36,
+  "failure_class": null
+}

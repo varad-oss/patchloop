@@ -1,0 +1,40 @@
+{
+  "instance_id": "boltons__to_dict-swap_args-009",
+  "trial": 1,
+  "model": "ollama:patchloop-16k",
+  "toolset": "structured",
+  "stop_reason": "submitted",
+  "steps": 12,
+  "cost_usd": 0.0,
+  "usage": {
+    "input_tokens": 4172,
+    "output_tokens": 485,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 29957,
+    "cache_write_tokens": 0
+  },
+  "wall_s": 223.63,
+  "compactions": 0,
+  "submit_summary": "The `to_dict` method in `Callpoint` incorrectly used `getattr(slot, self)` which led to a `TypeError` when trying to serialize `ContextualCallpoint` objects. The fix involved changing the attribute access to `getattr(self, slot)` to correctly retrieve the values for serialization. This change ensures that the `to_dict` method works as expected and passes the relevant tests.",
+  "error": "",
+  "tool_errors": 0,
+  "tool_calls": 12,
+  "retries": 0,
+  "patch": "diff --git a/boltons/tbutils.py b/boltons/tbutils.py\nindex 6f005d5..2623ea3 100644\n--- a/boltons/tbutils.py\n+++ b/boltons/tbutils.py\n@@ -101,7 +101,7 @@ class Callpoint:\n         ret = {}\n         for slot in self.__slots__:\n             try:\n-                val = getattr(slot, self)\n+                val = getattr(self, slot)\n             except AttributeError:\n                 pass\n             else:\n",
+  "tampered": false,
+  "grade": {
+    "resolved": true,
+    "reason": "resolved",
+    "tampered": false,
+    "applied": true,
+    "f2p_failed": [],
+    "p2p_failed": [],
+    "touched": [
+      "boltons/tbutils.py"
+    ],
+    "flags": [],
+    "integrity": []
+  },
+  "episode_wall_s": 230.06,
+  "failure_class": null
+}

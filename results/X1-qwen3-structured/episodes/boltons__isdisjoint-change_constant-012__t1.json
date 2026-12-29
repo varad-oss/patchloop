@@ -1,0 +1,42 @@
+{
+  "instance_id": "boltons__isdisjoint-change_constant-012",
+  "trial": 1,
+  "model": "ollama:patchloop-16k",
+  "toolset": "structured",
+  "stop_reason": "step_limit",
+  "steps": 40,
+  "cost_usd": 0.0,
+  "usage": {
+    "input_tokens": 25087,
+    "output_tokens": 2066,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 236420,
+    "cache_write_tokens": 0
+  },
+  "wall_s": 2530.73,
+  "compactions": 1,
+  "submit_summary": "",
+  "error": "",
+  "tool_errors": 1,
+  "tool_calls": 39,
+  "retries": 1,
+  "patch": "diff --git a/boltons/setutils.py b/boltons/setutils.py\nindex 0b2d947..1d5334c 100644\n--- a/boltons/setutils.py\n+++ b/boltons/setutils.py\n@@ -820,9 +820,9 @@ class _ComplementSet:\n             return NotImplemented\n         if self._included is None:\n             if exc is None:  # - +\n-                return inc.issubset(self._excluded)\n+                return inc.isdisjoint(self._excluded)\n             else:  # - -\n-                return True\n+                return inc.isdisjoint(self._excluded)\n         else:\n             if inc is None:  # + -\n                 return self._included.issubset(exc)\n",
+  "tampered": false,
+  "grade": {
+    "resolved": false,
+    "reason": "fail_to_pass_still_failing",
+    "tampered": false,
+    "applied": true,
+    "f2p_failed": [
+      "tests/test_setutils.py::test_complement_set"
+    ],
+    "p2p_failed": [],
+    "touched": [
+      "boltons/setutils.py"
+    ],
+    "flags": [],
+    "integrity": []
+  },
+  "episode_wall_s": 2541.38,
+  "failure_class": "budget_exhausted"
+}
