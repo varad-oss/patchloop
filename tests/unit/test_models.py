@@ -77,6 +77,18 @@ def test_openai_parallel_and_malformed_calls():
     assert [m["role"] for m in wire] == ["system", "assistant", "tool", "tool"]
 
 
+def test_gemini_thought_signature_is_sent_back_unchanged():
+    """Gemini 3+ rejects the next request (400) unless each call's signature comes back exactly as received."""
+    data = load("openai_parallel.json")
+    sig = {"google": {"thought_signature": "SIG-1"}}
+    data["choices"][0]["message"]["tool_calls"][0]["extra_content"] = sig
+    turn = OpenAICompatibleAdapter.parse(openai.types.chat.ChatCompletion.model_validate(data))
+    wire = OpenAICompatibleAdapter(model="m", client=object()).to_wire("S", [
+        {"role": "assistant", "text": "", "tool_calls": turn.tool_calls, "raw": turn.raw}])
+    assert wire[1]["tool_calls"][0]["extra_content"] == sig
+    assert "extra_content" not in wire[1]["tool_calls"][1]
+
+
 def test_cost_tiers():
     small = Usage(input_tokens=50_000, output_tokens=1_000_000)
     assert cost_usd("claude-haiku-5-5", small) == pytest.approx(0.005 + 0.50)

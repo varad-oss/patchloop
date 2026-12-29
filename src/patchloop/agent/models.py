@@ -272,7 +272,8 @@ class OpenAICompatibleAdapter:
                 args, err = {}, f"invalid JSON arguments ({e.msg}): {raw_args[:200]!r}"
             call_id = tc.id or f"call_{uuid.uuid4().hex[:12]}"
             calls.append(ToolCall(call_id, tc.function.name, args, err))
-            raw_calls.append({"id": call_id, "type": "function",
+            # Fields the API adds to a call (Gemini's thought signature, in extra_content) go back unchanged.
+            raw_calls.append({**(getattr(tc, "model_extra", None) or {}), "id": call_id, "type": "function",
                               "function": {"name": tc.function.name, "arguments": raw_args}})
         raw: dict = {"role": "assistant", "content": msg.content or ""}
         if raw_calls:

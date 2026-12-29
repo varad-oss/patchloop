@@ -62,5 +62,5 @@ class LimitedAdapter:
             return self.inner.complete(system, messages, tools)
         except RetryableModelError as e:
             if any(m in str(e) for m in DAILY_MARKERS):
-                raise QuotaExhausted(f"daily quota used up: {str(e)[:300]}") from e
+                raise QuotaExhausted(f"daily quota used up: {str(e)[:2000]}") from e  # the body names the limit
             raise
