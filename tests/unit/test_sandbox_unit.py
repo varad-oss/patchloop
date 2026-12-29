@@ -83,3 +83,31 @@ def test_docker_diff_uses_the_recorded_starting_commit(monkeypatch):
         env.diff()
     with pytest.raises(SandboxError):
         DockerEnv("img", "tests").diff()  # never started: no starting commit
+
+
+def test_tests_snapshot_is_readable_by_the_sandbox_user(tmp_path, monkeypatch):
+    """The snapshot is bind-mounted read-only for uid 1000 in the container. On Linux the host owner is a different
+    uid, so the folder must be world-readable (macOS Docker Desktop hides this; it broke every test on CI)."""
+    import os
+    import stat
+
+    monkeypatch.setenv("PATCHLOOP_CACHE", str(tmp_path / "cache"))
+
+    def fake_run(argv, **kw):
+        if argv[1] == "create":
+            return subprocess.CompletedProcess(argv, 0, stdout=b"cid\n")
+        if argv[1] == "cp":  # what `docker cp` writes: a file and a sub-directory inside the destination
+            dest = Path(argv[-1])
+            (dest / "sub").mkdir()
+            (dest / "test_x.py").write_text("def test_x(): pass\n")
+            (dest / "sub" / "test_y.py").write_text("def test_y(): pass\n")
+            os.chmod(dest / "test_x.py", 0o600)
+        return subprocess.CompletedProcess(argv, 0, stdout=b"")
+
+    monkeypatch.setattr(docker_env, "_run_docker", fake_run)
+    target = docker_env.tests_snapshot("img:tag", "tests")
+    for p in [target, *target.rglob("*")]:
+        mode = stat.S_IMODE(p.stat().st_mode)
+        assert mode & stat.S_IROTH, f"{p} not readable by others: {oct(mode)}"
+        if p.is_dir():
+            assert mode & stat.S_IXOTH, f"{p} not traversable by others: {oct(mode)}"

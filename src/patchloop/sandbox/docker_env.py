@@ -64,10 +64,19 @@ def snapshot_dir(image: str, tests_dir: str) -> Path:
     return cache_root() / "tests" / image.replace("/", "_").replace(":", "_") / tests_dir.replace("/", "_")
 
 
+def _make_readable(root: Path) -> None:
+    """a+rX on the snapshot. It is mounted read-only for uid 1000 in the container; on Linux the host owner is a
+    different uid, and mkdtemp creates the folder as 0700, so without this the sandbox cannot read its own tests."""
+    for p in [root, *root.rglob("*")]:
+        if not p.is_symlink():
+            p.chmod(p.stat().st_mode | (0o555 if p.is_dir() else 0o444))
+
+
 def tests_snapshot(image: str, tests_dir: str) -> Path:
     """Copy the image's tests directory to the host once; it is bind-mounted read-only."""
     target = snapshot_dir(image, tests_dir)
     if (target / ".complete").exists():
+        _make_readable(target)  # also repairs a snapshot cached before this fix
         return target
     target.parent.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(dir=target.parent))
@@ -79,6 +88,7 @@ def tests_snapshot(image: str, tests_dir: str) -> Path:
     finally:
         _run_docker(["docker", "rm", "-f", cid])
     (tmp / ".complete").write_text("ok")
+    _make_readable(tmp)
     if target.exists():  # another worker won the race
         return target
     tmp.rename(target)
