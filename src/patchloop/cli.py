@@ -182,6 +182,19 @@ def cmd_mcp_prepare(args) -> int:
     return 0
 
 
+def cmd_compare(args) -> int:
+    from .evals.paired import compare_both_ways
+    from .evals.runner import load_episodes
+
+    r = compare_both_ways(load_episodes(args.a), load_episodes(args.b))
+    for name, c in r.items():
+        lo, hi = c["ci95"]
+        print(f"{name}: {c['tasks']} tasks, {args.a} {c['rate_a']:.1%} vs {args.b} {c['rate_b']:.1%}, "
+              f"difference {c['diff']:+.1%} (95% CI {lo:+.1%} to {hi:+.1%}, resampling tasks); "
+              f"better on {c['a_better']} vs {c['b_better']} tasks, sign test p={c['sign_test_p']:.3f}")
+    return 0
+
+
 def cmd_doctor(args) -> int:
     from .doctor import run_doctor
 
@@ -259,6 +272,11 @@ def main(argv: list[str] | None = None) -> int:
     mp.add_argument("--tests-dir", help="tests directory, relative to the repo (default: detected)")
     mp.add_argument("--test-cmd", help="test command (default: python -m pytest -p no:cacheprovider <tests-dir>)")
     mp.set_defaults(fn=cmd_mcp_prepare)
+
+    cp = sub.add_parser("compare", help="task-level paired comparison of two runs (trials averaged per task)")
+    cp.add_argument("a")
+    cp.add_argument("b")
+    cp.set_defaults(fn=cmd_compare)
 
     dr = sub.add_parser("doctor", help="check Docker, the sandbox image, the tests folder and permissions")
     dr.add_argument("repo", nargs="?", help="a repository prepared with mcp-prepare (default: the toy demo)")

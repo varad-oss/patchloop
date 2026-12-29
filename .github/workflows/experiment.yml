@@ -1,0 +1,141 @@
+name: Experiment
+# Model runs for docs/EXPERIMENTS.md. Started by hand only (never on a push or a pull request), no secrets.
+# Ollama runs on the runner's CPU in its official image; the model file is cached between runs.
+# Each shard runs its tasks for BOTH toolsets; results are uploaded even if a shard fails and merged at the end.
+# Results reach the repo only through a pull request: this workflow never pushes.
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Ollama model, e.g. qwen3:8b"
+        default: "qwen3:8b"
+      run_prefix:
+        description: "run ids become <prefix>-structured and <prefix>-bash_only"
+        required: true
+      tasks:
+        description: "comma-separated instance ids, or 'all' for the 36 tasks"
+        default: "toolz__keyfilter-negate_condition-009,toolz__cons-swap_args-010"
+      trials:
+        description: "trials per task and toolset (finished episodes in the repo are skipped)"
+        default: "1"
+      shard_size:
+        description: "tasks per job"
+        default: "2"
+      max_wall_s:
+        description: "time limit per episode, the same for both toolsets"
+        default: "7200"
+permissions:
+  contents: read
+env:
+  OLLAMA_IMAGE: ollama/ollama:0.40.26
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: plan
+        env:
+          TASKS: ${{ inputs.tasks }}
+          SIZE: ${{ inputs.shard_size }}
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import glob, json, os
+          ids = sorted(os.path.basename(p)[:-5] for p in glob.glob("bench/tasks/*.json"))
+          want = ids if os.environ["TASKS"] == "all" else [t.strip() for t in os.environ["TASKS"].split(",")]
+          unknown = sorted(set(want) - set(ids))
+          assert not unknown, f"unknown tasks: {unknown}"
+          n = int(os.environ["SIZE"])
+          print("shards=" + json.dumps([",".join(want[i:i + n]) for i in range(0, len(want), n)]))
+          EOF
+  run:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJson(needs.plan.outputs.shards) }}
+    env:
+      MODEL: ${{ inputs.model }}
+      PREFIX: ${{ inputs.run_prefix }}
+      SHARD: ${{ matrix.shard }}
+      TRIALS: ${{ inputs.trials }}
+      MAX_WALL_S: ${{ inputs.max_wall_s }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.2
+        with:
+          version: "0.11.26"
+      - run: uv sync --locked --extra dev --python 3.13
+      - name: Build sandbox images
+        run: make images
+      - name: Restore the model file
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.ollama
+          key: ollama-${{ inputs.model }}
+      - name: Start Ollama and load the model with a 16K context
+        run: |
+          mkdir -p ~/.ollama
+          docker run -d --name ollama -p 11434:11434 -v ~/.ollama:/root/.ollama "$OLLAMA_IMAGE"
+          for i in $(seq 30); do curl -sf localhost:11434/api/version && break; sleep 2; done
+          docker exec ollama ollama pull "$MODEL"
+          printf 'FROM %s\nPARAMETER num_ctx 16384\n' "$MODEL" | docker exec -i ollama sh -c 'cat > /tmp/Modelfile'
+          docker exec ollama ollama create patchloop-16k -f /tmp/Modelfile
+          docker exec ollama chmod -R a+rX /root/.ollama
+      - name: Run both toolsets
+        run: |
+          args=(); IFS=, read -ra ids <<< "$SHARD"; for t in "${ids[@]}"; do args+=(--task "$t"); done
+          for toolset in structured bash_only; do
+            .venv/bin/python -m patchloop.cli eval --run-id "$PREFIX-$toolset" --model ollama:patchloop-16k \
+              --toolset "$toolset" --effort none --concurrency 1 --soft-prompt-tokens 12000 \
+              --max-wall-s "$MAX_WALL_S" --trials "$TRIALS" --yes "${args[@]}" || true
+          done
+      - name: Record the machine
+        if: always()
+        run: |
+          name=$(echo "$SHARD" | md5sum | cut -c1-8)
+          for toolset in structured bash_only; do
+            mkdir -p "results/$PREFIX-$toolset/machines"
+            { echo "shard: $SHARD"; echo "commit: $GITHUB_SHA"; echo "runner: ${{ runner.name }} $RUNNER_OS $RUNNER_ARCH";
+              echo "cpu: $(lscpu | sed -n 's/^Model name: *//p') x $(nproc)"; echo "memory: $(free -g | awk '/Mem/{print $2}') GB";
+              echo "ollama: $(curl -s localhost:11434/api/version)"; echo "model: $MODEL";
+              docker exec ollama ollama list; } > "results/$PREFIX-$toolset/machines/$name.txt" 2>&1
+          done
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: shard-${{ strategy.job-index }}
+          path: results/${{ inputs.run_prefix }}-*/
+  merge:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: shard-*
+          path: shards
+      - name: Merge shards (episode files are disjoint; config task lists are joined)
+        run: |
+          python3 - <<'EOF'
+          import json, pathlib, shutil
+          out = pathlib.Path("results")
+          for shard in sorted(pathlib.Path("shards").iterdir()):
+              for run in shard.iterdir():
+                  dest = out / run.name
+                  cfg_new = json.loads((run / "config.json").read_text()) if (run / "config.json").exists() else None
+                  cfg_old = json.loads((dest / "config.json").read_text()) if (dest / "config.json").exists() else None
+                  shutil.copytree(run, dest, dirs_exist_ok=True)
+                  if cfg_new and cfg_old:
+                      cfg_new["tasks"] = sorted(set(cfg_new["tasks"]) | set(cfg_old["tasks"]))
+                      (dest / "config.json").write_text(json.dumps(cfg_new, indent=2))
+          for run in sorted(out.iterdir()):
+              print(run.name, len(list((run / "episodes").glob("*.json"))), "episodes")
+          EOF
+      - uses: actions/upload-artifact@v7
+        with:
+          name: merged-results
+          path: results/
