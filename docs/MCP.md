@@ -1,9 +1,21 @@
 # PatchLoop over MCP
 
 `src/patchloop/mcp_server/server.py` serves `bash`, `view_file`, `search`, `str_replace`, `run_tests` (and a
-read-only `diff`) over stdio with the official Python SDK (`mcp` 2.3.0, `MCPServer`). Each MCP session gets one
-sandbox container, created on the first tool call, removed after `PATCHLOOP_MCP_IDLE_S` (default 600 s) idle
-and on shutdown.
+read-only `diff`, and `reset`) over stdio with the official Python SDK (`mcp` 2.3.0, `MCPServer`). Each MCP session
+gets one sandbox container, created on the first tool call, stopped after `PATCHLOOP_MCP_IDLE_S` (default 600 s)
+without a call, never while a command is running, and on shutdown.
+
+**Your edits are never lost silently.** After every `bash`, `str_replace` or `run_tests` call the current patch is
+saved on the host in `~/.cache/patchloop/mcp_sessions/<repo>/patch.diff` (folder mode 700, file mode 600). When the
+sandbox is gone (idle timeout, a container that died, a restarted or killed server), the next call starts a fresh
+sandbox, applies that patch and says so in its reply: running processes and files in `/tmp` do not survive. If the
+patch no longer applies, every call returns an error with the path of the saved file and no tool runs on a clean
+copy. Only the `reset` tool discards edits. The saved patch is per repository, so two clients on the same repository
+at once would overwrite each other's copy.
+
+If your repository has changed since `mcp-prepare`, the first reply warns that the patch may not apply to your files.
+`patchloop doctor [REPO]` checks Docker, the image, the tests folder, the cache permissions and any saved edits,
+and prints a fix for each problem.
 
 **Targets.**
 - **Your own repository** (`--repo PATH` or `PATCHLOOP_MCP_REPO`), prepared once with `patchloop mcp-prepare PATH`.
@@ -14,8 +26,11 @@ and on shutdown.
 - **A benchmark task** (`PATCHLOOP_MCP_TASK=bench/tasks/<id>.json`).
 - **The demo** (the default): the toy repo with a planted `median()` bug.
 
-Tested by `tests/integration/test_mcp_server.py` (SDK client, in-process, real Docker container: the demo, and a copy
-of `toy_repo` prepared as a user's project) and `tests/unit/test_mcp_prepare.py` (detection, config, server wiring).
+Tested by `tests/integration/test_mcp_server.py` (SDK client against real Docker containers: the demo, a copy of
+`toy_repo` prepared as a user's project, an edit that survives a 1 s idle limit, and an edit that survives killing
+the stdio server with SIGKILL), `tests/unit/test_mcp_session.py` (save, restore, crash, a patch that no longer
+applies, reset, privacy, the idle timer during a command), `tests/unit/test_mcp_prepare.py` and
+`tests/unit/test_doctor.py`.
 
 ## Claude Code
 
@@ -57,7 +72,8 @@ Omit `--repo` for the demo. `mcp-prepare` prints the exact `claude mcp add` line
 | **Over-broad permissions** (a `bash` tool on your machine) | `bash` runs inside the locked-down container: no network, read-only root, non-root, no capabilities, CPU/memory/PID limits. It never touches the host. |
 | **Data exfiltration** | `--network none`; no secrets are passed into the container. |
 | **Prompt injection via tool output** (repo content telling the model to do things) | Contained by the sandbox: the worst case is edits to a throwaway workspace. Tests are read-only. |
-| **Resource leaks** | One container per session, idle reaper, cleanup on shutdown and at interpreter exit. |
+| **Resource leaks** | One container per session, idle reaper, cleanup on shutdown and at interpreter exit. A server killed with SIGKILL cannot clean up: remove its container with `docker ps --filter label=patchloop=1` and `docker rm -f`. |
+| **Lost work** | The patch is saved on the host after every change and restored after any restart; only `reset` discards it. |
 
 ## Headless demo (reproducible)
 

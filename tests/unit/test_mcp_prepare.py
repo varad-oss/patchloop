@@ -117,3 +117,23 @@ def test_server_serves_a_prepared_repo(tmp_path):
 def test_server_refuses_an_unprepared_repo(tmp_path):
     with pytest.raises(prep.PrepareError, match="mcp-prepare"):
         build_server(repo=make_repo(tmp_path / "proj", "tests"), env_factory=FakeEnv)
+
+
+def test_server_warns_when_the_repo_changed_since_prepare(tmp_path):
+    repo = make_repo(tmp_path / "proj", "tests")
+    (repo / "m.py").write_text("x = 1\n")
+    prep.prepare(repo, run=lambda argv, **kw: subprocess.CompletedProcess(argv, 0), log=lambda *_: None)
+    cfg = prep.load_config(repo)
+    assert not prep.repo_changed(cfg)
+    (repo / "__pycache__").mkdir()
+    (repo / "__pycache__" / "m.pyc").write_bytes(b"cache")
+    assert not prep.repo_changed(cfg)  # caches do not count
+    (repo / "m.py").write_text("x = 2\n")
+    assert prep.repo_changed(cfg)
+    server = build_server(repo=repo, env_factory=FakeEnv, idle_s=600)
+    try:
+        first = server.session.call("run_tests", {})
+        second = server.session.call("run_tests", {})
+    finally:
+        server.session.shutdown()
+    assert "has changed since `patchloop mcp-prepare`" in first and "WARNING" not in second

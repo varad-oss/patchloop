@@ -182,6 +182,12 @@ def cmd_mcp_prepare(args) -> int:
     return 0
 
 
+def cmd_doctor(args) -> int:
+    from .doctor import run_doctor
+
+    return run_doctor(Path(args.repo) if args.repo else None)
+
+
 def cmd_progress(args) -> int:
     from .progress import parse_runs, watch
 
@@ -253,6 +259,10 @@ def main(argv: list[str] | None = None) -> int:
     mp.add_argument("--tests-dir", help="tests directory, relative to the repo (default: detected)")
     mp.add_argument("--test-cmd", help="test command (default: python -m pytest -p no:cacheprovider <tests-dir>)")
     mp.set_defaults(fn=cmd_mcp_prepare)
+
+    dr = sub.add_parser("doctor", help="check Docker, the sandbox image, the tests folder and permissions")
+    dr.add_argument("repo", nargs="?", help="a repository prepared with mcp-prepare (default: the toy demo)")
+    dr.set_defaults(fn=cmd_doctor)
 
     pr = sub.add_parser("progress", help="live terminal dashboard (read-only) for running experiments")
     pr.add_argument("--runs", nargs="+", default=["effort-low-r3:5", "E1:36", "E2:36"],

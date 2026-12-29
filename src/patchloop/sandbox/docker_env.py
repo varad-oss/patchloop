@@ -156,6 +156,10 @@ class DockerEnv:
             raise
         return self
 
+    def is_alive(self) -> bool:
+        res = _run_docker(["docker", "inspect", "-f", "{{.State.Running}}", self.name], timeout=30)
+        return res.returncode == 0 and res.stdout.decode().strip() == "true"
+
     def close(self) -> None:
         _run_docker(["docker", "rm", "-f", self.name], timeout=60)
         with _LIVE_LOCK:
