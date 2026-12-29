@@ -48,3 +48,23 @@ If the effect shrinks or flips for M2, that is the headline and is reported firs
   Ollama, and are from different families than Qwen.
 - A free API model (Gemini on a project with no billing account): needs your real limits from the provider's
   console before any request is sent.
+
+## Amendment 2026-12-29: the stronger-model arm, Gemini's free tier
+
+Written before any Gemini request. The key belongs to a Google project with no billing account, so requests past
+the free quota are refused, never charged. Only the public benchmark code is sent; free-tier data may be used by
+Google, which is acceptable for public code.
+
+- **Model.** Chosen by a fixed rule before seeing results: the newest stable `gemini-<version>-flash` (not lite,
+  not preview) that the key can call. Flash, not Pro, because the free tier gives Flash many more requests a day.
+  The list the key can call and the choice are saved with the results (`gemini-models.txt`).
+- **Same as M1.** Same 36 tasks, prompts, tools, 40 steps and 12,000-token compaction threshold, so only the model
+  changes. Thinking effort `low`. 1,800 s per episode for both toolsets.
+- **Limits.** One job, one episode at a time. A client-side limiter spaces requests (10 a minute to start) and
+  backs off on a per-minute 429. A daily-quota 429 stops the run cleanly: the unfinished episode is discarded,
+  not scored, and the run continues after midnight Pacific. Google does not publish the free limits for Flash, so
+  the pilot measures how far one day's quota goes.
+- **Pilot.** 3 tasks x 2 toolsets x 1 trial: `toolz__keyfilter-negate_condition-009`, `toolz__cons-swap_args-010`,
+  `boltons__floor-negate_condition-003`. Development data, not reported. It gives requests per episode, the
+  day's quota, and so the number of days per trial. Result: _not measured yet_.
+- **Trials.** 1 trial of both toolsets first. More only if the quota allows them in a reasonable number of days.

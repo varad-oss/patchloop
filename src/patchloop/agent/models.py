@@ -320,6 +320,7 @@ class FakeModel:
 
 def make_adapter(spec: str, effort: str = "low") -> ModelAdapter:
     """'claude-haiku-5-5' -> Anthropic; 'openai:<model>' -> OpenAI-compatible (env-configured);
+    'gemini:<model>' -> Gemini's free tier (GEMINI_API_KEY), rate-limited by PATCHLOOP_RPM / PATCHLOOP_RPD;
     'ollama:<model>' -> a local Ollama server (free, no key). For Ollama, effort 'none' turns thinking off."""
     import os
 
@@ -327,6 +328,17 @@ def make_adapter(spec: str, effort: str = "low") -> ModelAdapter:
         return OpenAICompatibleAdapter(spec.removeprefix("ollama:"),
                                        base_url=os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434/v1"),
                                        api_key="ollama", reasoning_effort=effort, timeout=600)
+    if spec.startswith("gemini:"):  # free tier, on a project with no billing account (docs/EXPERIMENTS.md)
+        from ..config import RESULTS_DIR
+        from .quota import LimitedAdapter
+
+        model = spec.removeprefix("gemini:")
+        inner = OpenAICompatibleAdapter(model, base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
+                                        api_key=os.environ.get("GEMINI_API_KEY"),
+                                        reasoning_effort=None if effort == "none" else effort, timeout=300)
+        return LimitedAdapter(inner, rpm=float(os.environ.get("PATCHLOOP_RPM", 10)),
+                              rpd=int(os.environ.get("PATCHLOOP_RPD", 0)),
+                              state_path=RESULTS_DIR / f".quota-{model}.json")
     if spec.startswith("openai:"):
         return OpenAICompatibleAdapter(spec.removeprefix("openai:"),
                                        base_url=os.environ.get("OPENAI_COMPAT_BASE_URL"),

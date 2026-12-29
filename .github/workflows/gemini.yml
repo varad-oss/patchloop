@@ -1,0 +1,118 @@
+name: Gemini
+# The stronger-model arm of docs/EXPERIMENTS.md on Gemini's free tier (a project with no billing account).
+# Started by hand only. One job, one episode at a time, so the shared quota is never split. When the day's quota
+# is used up the run stops cleanly; start it again after midnight Pacific with resume_run_id set to this run.
+# Only public benchmark code is sent. The key comes from the GEMINI_API_KEY secret and is never printed.
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Gemini model id, or 'auto' for the newest stable non-lite Flash the key can use"
+        default: "auto"
+      run_prefix:
+        description: "run ids become <prefix>-structured and <prefix>-bash_only"
+        required: true
+      tasks:
+        description: "comma-separated instance ids, or 'all'"
+        default: "toolz__keyfilter-negate_condition-009,toolz__cons-swap_args-010,boltons__floor-negate_condition-003"
+      trials:
+        default: "1"
+      rpm:
+        description: "client-side requests per minute"
+        default: "10"
+      rpd:
+        description: "client-side requests per day (0: let the provider's 429 decide)"
+        default: "0"
+      resume_run_id:
+        description: "id of an earlier Gemini run whose results to continue (optional)"
+        default: ""
+permissions:
+  contents: read
+  actions: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      PREFIX: ${{ inputs.run_prefix }}
+      TASKS: ${{ inputs.tasks }}
+      TRIALS: ${{ inputs.trials }}
+      PATCHLOOP_RPM: ${{ inputs.rpm }}
+      PATCHLOOP_RPD: ${{ inputs.rpd }}
+      WANT_MODEL: ${{ inputs.model }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.2
+        with:
+          version: "0.11.26"
+      - run: uv sync --locked --extra dev --python 3.13
+      - name: Restore results of an earlier run
+        if: inputs.resume_run_id != ''
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: gemini-results
+          path: results
+          run-id: ${{ inputs.resume_run_id }}
+          github-token: ${{ github.token }}
+      - name: Choose the model
+        id: model
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          mkdir -p results
+          python3 - <<'EOF'
+          import json, os, re, urllib.request
+          req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000",
+                                       headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]})
+          models = json.load(urllib.request.urlopen(req, timeout=60))["models"]
+          names = sorted(m["name"].removeprefix("models/") for m in models
+                         if "generateContent" in m.get("supportedGenerationMethods", []))
+          print("models this key can call:", ", ".join(names))
+          want = os.environ["WANT_MODEL"]
+          if want == "auto":
+              stable = [(tuple(int(x) for x in m.group(1).split(".")), n) for n in names
+                        if (m := re.fullmatch(r"gemini-(\d+(?:\.\d+)*)-flash", n))]
+              assert stable, "no stable gemini-<version>-flash model available; pass a model id"
+              want = max(stable)[1]
+          assert want in names, f"{want} is not available to this key"
+          print(f"chosen: {want}")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"name={want}\n")
+          with open("results/gemini-models.txt", "w") as f:
+              f.write("\n".join(names) + f"\nchosen: {want}\n")
+          EOF
+      - name: Build sandbox images
+        run: make images
+      - name: Run both toolsets, task by task
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          MODEL: ${{ steps.model.outputs.name }}
+        run: |
+          if [ "$TASKS" = all ]; then ids=$(ls bench/tasks | sed 's/\.json$//'); else ids=$(echo "$TASKS" | tr , ' '); fi
+          for t in $ids; do
+            for toolset in structured bash_only; do
+              code=0
+              .venv/bin/python -m patchloop.cli eval --run-id "$PREFIX-$toolset" --model "gemini:$MODEL" \
+                --toolset "$toolset" --effort low --concurrency 1 --soft-prompt-tokens 12000 --max-wall-s 1800 \
+                --trials "$TRIALS" --task "$t" --yes || code=$?
+              if [ "$code" = 75 ]; then echo "daily quota used up: stopping; resume after midnight Pacific"; exit 0; fi
+            done
+          done
+      - name: Record the machine
+        if: always()
+        run: |
+          for toolset in structured bash_only; do
+            mkdir -p "results/$PREFIX-$toolset"
+            { echo "commit: $GITHUB_SHA"; echo "run: $GITHUB_RUN_ID"; echo "runner: ${{ runner.name }} $RUNNER_OS";
+              echo "model: ${{ steps.model.outputs.name }}"; echo "rpm: $PATCHLOOP_RPM rpd: $PATCHLOOP_RPD";
+              cat results/.quota-*.json 2>/dev/null; } > "results/$PREFIX-$toolset/machine-$GITHUB_RUN_ID.txt"
+          done
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: gemini-results
+          include-hidden-files: true
+          path: |
+            results/${{ inputs.run_prefix }}-*/
+            results/.quota-*.json
+            results/gemini-models.txt
