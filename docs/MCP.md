@@ -55,12 +55,23 @@ Omit `--repo` for the demo. `mcp-prepare` prints the exact `claude mcp add` line
 }
 ```
 
+## Tried on real repositories
+
+`.github/workflows/real-repos.yml` runs `mcp-prepare`, `doctor` and one MCP session (tests, a one-line edit, `diff`,
+`reset`) on three public projects. Records: `results/mcp-real-repos/`.
+
+| Repository | First try | Cause | Now |
+| --- | --- | --- | --- |
+| more-itertools | worked | | 779 tests pass in the sandbox; edit saved and shown by `diff` |
+| attrs | image build failed | version comes from git (hatch-vcs), and `.git` is left out of the image | fixed with `SETUPTOOLS_SCM_PRETEND_VERSION`; then its tests could not import `hypothesis`, kept in a PEP 735 dependency group; fixed by installing `test`/`tests`/`testing`/`dev` groups. 1477 tests pass |
+| markupsafe | image build failed | the same version problem, then its C extension needs a compiler that `python:3.12-slim` lacks, and setuptools' pure-Python fallback crashes | **still fails**. Adding `build-essential` to the image would fix it, at about 200 MB more per image; not done without approval |
+
 ## Limits
 
 - Python projects with a pytest suite in a sub-directory (it is mounted read-only, so it cannot be the whole repo).
 - The image is a snapshot: after you change the code yourself, re-run `mcp-prepare` (fast when dependencies are cached).
 - Dependencies needing system packages beyond `python:3.12-slim` (plus git and ripgrep) fail at build time, with
-  Docker's error shown.
+  Docker's error shown. That includes C extensions: there is no compiler in the image (markupsafe, above).
 - `run_tests` summarises pytest's final count line; projects whose own config already passes `-q` print no such line,
   so read the exit code instead.
 

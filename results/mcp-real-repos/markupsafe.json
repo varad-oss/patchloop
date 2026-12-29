@@ -1,0 +1,9 @@
+{
+  "repo": "/home/runner/work/patchloop/patchloop/target",
+  "commit": "4e111271b1494995708a9e878a10829b5e10c7ba",
+  "prepare": {
+    "ok": false,
+    "error": "docker build failed (see the output above). Common causes: Docker is not running, or a dependency needs system libraries that python:3.12-slim does not have.",
+    "s": 26
+  }
+}
