@@ -1,0 +1,40 @@
+{
+  "instance_id": "boltons__infer_positional_format_args-off_by_one-018",
+  "trial": 1,
+  "model": "oracle",
+  "toolset": "structured",
+  "stop_reason": "submitted",
+  "steps": 3,
+  "cost_usd": 0.0,
+  "usage": {
+    "input_tokens": 2850,
+    "output_tokens": 60,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0
+  },
+  "wall_s": 3.09,
+  "compactions": 0,
+  "submit_summary": "oracle: reverted the injected bug",
+  "error": "",
+  "tool_errors": 0,
+  "tool_calls": 3,
+  "retries": 0,
+  "patch": "diff --git a/boltons/formatutils.py b/boltons/formatutils.py\nindex 35cfcd7..3034034 100644\n--- a/boltons/formatutils.py\n+++ b/boltons/formatutils.py\n@@ -126,7 +126,7 @@ def infer_positional_format_args(fstr):\n     for match in _pos_farg_re.finditer(fstr):\n         start, end, group = match.start(), match.end(), match.group()\n         if prev_end < start:\n-            ret += fstr[prev_end - 1:start]\n+            ret += fstr[prev_end:start]\n         prev_end = end\n         if group == '{{' or group == '}}':\n             ret += group\n",
+  "tampered": false,
+  "grade": {
+    "resolved": true,
+    "reason": "resolved",
+    "tampered": false,
+    "applied": true,
+    "f2p_failed": [],
+    "p2p_failed": [],
+    "touched": [
+      "boltons/formatutils.py"
+    ],
+    "flags": [],
+    "integrity": []
+  },
+  "episode_wall_s": 7.87,
+  "failure_class": null
+}

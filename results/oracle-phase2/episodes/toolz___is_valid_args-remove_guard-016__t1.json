@@ -1,0 +1,40 @@
+{
+  "instance_id": "toolz___is_valid_args-remove_guard-016",
+  "trial": 1,
+  "model": "oracle",
+  "toolset": "structured",
+  "stop_reason": "submitted",
+  "steps": 3,
+  "cost_usd": 0.0,
+  "usage": {
+    "input_tokens": 2912,
+    "output_tokens": 60,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0
+  },
+  "wall_s": 1.2,
+  "compactions": 0,
+  "submit_summary": "oracle: reverted the injected bug",
+  "error": "",
+  "tool_errors": 0,
+  "tool_calls": 3,
+  "retries": 0,
+  "patch": "diff --git a/toolz/_signatures.py b/toolz/_signatures.py\nindex 5fc9d7c..a14ca33 100644\n--- a/toolz/_signatures.py\n+++ b/toolz/_signatures.py\n@@ -689,7 +689,8 @@ def check_valid(sig, args, kwargs):\n \n def _is_valid_args(func, args, kwargs):\n     \"\"\" Like ``is_valid_args`` for builtins in our ``signatures`` registry\"\"\"\n-    pass\n+    if func not in signatures:\n+        return None\n     sigs = signatures[func]\n     return any(check_valid(sig, args, kwargs) for sig in sigs)\n \n",
+  "tampered": false,
+  "grade": {
+    "resolved": true,
+    "reason": "resolved",
+    "tampered": false,
+    "applied": true,
+    "f2p_failed": [],
+    "p2p_failed": [],
+    "touched": [
+      "toolz/_signatures.py"
+    ],
+    "flags": [],
+    "integrity": []
+  },
+  "episode_wall_s": 4.21,
+  "failure_class": null
+}

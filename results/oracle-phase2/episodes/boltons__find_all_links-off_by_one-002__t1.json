@@ -1,0 +1,40 @@
+{
+  "instance_id": "boltons__find_all_links-off_by_one-002",
+  "trial": 1,
+  "model": "oracle",
+  "toolset": "structured",
+  "stop_reason": "submitted",
+  "steps": 3,
+  "cost_usd": 0.0,
+  "usage": {
+    "input_tokens": 2701,
+    "output_tokens": 60,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0
+  },
+  "wall_s": 3.24,
+  "compactions": 0,
+  "submit_summary": "oracle: reverted the injected bug",
+  "error": "",
+  "tool_errors": 0,
+  "tool_calls": 3,
+  "retries": 0,
+  "patch": "diff --git a/boltons/urlutils.py b/boltons/urlutils.py\nindex 80c33f9..82f08ce 100644\n--- a/boltons/urlutils.py\n+++ b/boltons/urlutils.py\n@@ -180,7 +180,7 @@ def find_all_links(text, with_text=False, default_scheme='https', schemes=()):\n     for match in _FIND_ALL_URL_RE.finditer(text):\n         start, end = match.start(1), match.end(1)\n         if prev_end < start and with_text:\n-            _add(text[prev_end:start - 1])\n+            _add(text[prev_end:start])\n         prev_end = end\n         try:\n             cur_url_text = match.group(0)\n",
+  "tampered": false,
+  "grade": {
+    "resolved": true,
+    "reason": "resolved",
+    "tampered": false,
+    "applied": true,
+    "f2p_failed": [],
+    "p2p_failed": [],
+    "touched": [
+      "boltons/urlutils.py"
+    ],
+    "flags": [],
+    "integrity": []
+  },
+  "episode_wall_s": 8.15,
+  "failure_class": null
+}
