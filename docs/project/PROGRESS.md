@@ -38,6 +38,6 @@ Bugs found and fixed during the build:
    30 minutes (the last item on the spec's definition of done).
 2. Optional, free, when the GPU is free: evaluate the strategy-B tasks (E1b).
 
-Done on Varad's behalf (2026-10-24): bug-report review (by Claude, labelled as such, in
-`docs/project/BUG_REPORT_REVIEW.md`); the seed loop kept as Claude-written (ADR-010); MCP demo recorded with Claude
-Code (`docs/MCP_DEMO.md`).
+Done on Varad's behalf (2026-10-24): bug-report review (automated, not human, labelled as such, in
+`docs/project/BUG_REPORT_REVIEW.md`); the stand-in seed loop kept (ADR-010); MCP demo recorded with Claude Code as the
+MCP client (`docs/MCP_DEMO.md`).

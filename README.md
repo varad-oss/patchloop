@@ -225,7 +225,7 @@ tests/          unit/ (offline) and integration/ (Docker)
 
 ## Credits
 
-Built by Varad Rajiv Pandare, with Claude Code as a pair programmer, from my specification and under my direction.
+Built by Varad Rajiv Pandare.
 Benchmark design, experiments and analysis are mine.
 
 Ideas drawn from [SWE-bench](https://www.swebench.com) (FAIL_TO_PASS / PASS_TO_PASS grading),

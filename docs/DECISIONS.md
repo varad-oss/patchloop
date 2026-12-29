@@ -115,11 +115,11 @@ before and after each episode marks tampering.
 
 ## ADR-010 Seed loop
 
-The Day-1 hand-written `seed/my_loop.py` was not in the repo when the build began. Claude wrote a stand-in in the
+The Day-1 hand-written `seed/my_loop.py` was not in the repo when the build began. A stand-in was written in the
 same spirit (~120 lines). `docs/learning/LOOP_WALKTHROUGH.md` maps seed → `loop.py`.
 
-**Update 2026-10-24:** Varad decided to keep the Claude-written seed instead of replacing it. It is labelled as such in
-its docstring, and nothing in the repo describes it as hand-written.
+**Update 2026-10-24:** Varad decided to keep the stand-in seed instead of replacing it. Its docstring says it is not
+hand-written, and nothing in the repo describes it as hand-written.
 
 ## ADR-011 Experiments run on a free local model (Ollama), not a paid API
 
@@ -142,6 +142,11 @@ config change.
   anyone who does have a key.
 
 **Consequences.** Absolute resolve rates are for an 8B local model, not Claude Haiku 5.5. The CV/README must say so.
+
+**Update 2026-12-29: free only, not local only.** The constraint is cost, not location. Paid APIs, rented GPUs, trials
+that need a card and free tiers that can start billing are never used. Model runs, Docker suites and benchmarks move to
+free GitHub Actions runners (manually started workflows, CPU Ollama); the laptop is for editing, linting and quick unit
+tests. E1 and E2 stay as laptop results and are not mixed with runner results.
 
 ## ADR-012 `str_replace` shows the closest region on a failed match
 

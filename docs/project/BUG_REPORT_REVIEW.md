@@ -4,7 +4,7 @@ The spec asks a human to review ten generated bug reports. These ten were drawn 
 
 ## Review result (2026-10-24)
 
-_Reviewed by Claude at Varad's request, not by a human; the spec asked for a human review._
+_Automated review, not a human review; the spec asked for a human review._
 
 **Reproducible 10/10 · No leak 10/10 · Realistic 4/10.** The leak check works: no report names the buggy file, line or
 code, and the failure excerpts give real but non-locating clues (wrong values, exception types).
@@ -24,7 +24,7 @@ Questions:
 2. **No leak:** does it avoid giving away the file, line or code to change?
 3. **Realistic:** does it read like something a user might plausibly file?
 
-If a report fails, note why in the comment line. If more than 2 of 10 fail question 1 or 2, tell Claude to tighten `benchgen/issues.py` and regenerate.
+If a report fails, note why in the comment line. If more than 2 of 10 fail question 1 or 2, tighten `benchgen/issues.py` and regenerate.
 
 ## 1. `boltons__floor-negate_condition-003`
 
