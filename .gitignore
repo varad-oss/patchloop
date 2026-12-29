@@ -23,6 +23,9 @@ results/*/trajectories/
 !results/effort-none/trajectories/
 !results/effort-low/
 !results/effort-low/trajectories/
+!results/regrade-*/
+!results/oracle-phase2/
+results/oracle-phase2/viewer.html
 !results/resolve_rates.svg
 !results/resolve_rates-dark.svg
 .DS_Store

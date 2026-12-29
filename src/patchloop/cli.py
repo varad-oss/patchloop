@@ -150,6 +150,17 @@ def cmd_report(args) -> int:
     return 0
 
 
+def cmd_regrade(args) -> int:
+    from .evals.regrade import regrade_run
+    from .evals.report import _tasks_by_id, summarize
+
+    r = regrade_run(args.source, args.dest, _tasks_by_id(), concurrency=args.concurrency)
+    summarize(args.dest)
+    print(f"{args.dest}: resolved {r['resolved_before']} -> {r['resolved_after']} of {r['episodes']}; "
+          f"{len(r['changed'])} changed, {len(r['flagged'])} flagged. Details: results/{args.dest}/regrade.json")
+    return 0
+
+
 def cmd_replay(args) -> int:
     from .evals.replay import render_gif
 
@@ -224,6 +235,12 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--run-id")
     r.add_argument("--all", action="store_true")
     r.set_defaults(fn=cmd_report)
+
+    rg = sub.add_parser("regrade", help="grade a finished run's saved patches again, into a new run folder")
+    rg.add_argument("--from", dest="source", required=True, help="run to read, e.g. E1 (never modified)")
+    rg.add_argument("--to", dest="dest", required=True, help="new run id, e.g. regrade-E1")
+    rg.add_argument("--concurrency", type=int, default=4)
+    rg.set_defaults(fn=cmd_regrade)
 
     rp = sub.add_parser("replay", help="render one trajectory as an animated GIF")
     rp.add_argument("--run-id", default="E1")
