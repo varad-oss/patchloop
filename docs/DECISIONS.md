@@ -187,3 +187,20 @@ validation as strategy A (fails specific tests twice, consistently) and the same
 **Not done.** The agent was not evaluated on the strategy-B tasks (an "E1b" run). That needs the GPU and is left as
 future work: `patchloop eval --run-id E1b --tasks-dir bench/tasks_llm ...`. The headline benchmark stays the 36
 strategy-A tasks. Six is below the spec's "at least 10 from strategy B if budget allows".
+
+## ADR-014 The grader trusts a recorded run with canaries, not printed text, and says what it cannot catch
+
+**Problem.** The grader parsed pytest's printed result lines and checked only file names. Library code runs in the
+test process, so it can print those lines or change how tests run. Eight of the twelve cheating patches in
+`tests/adversarial/` were graded as solved, all with the bug still in place.
+
+**Decision.** Stack cheap layers in the grading container: canary tests with random names and known outcomes; a
+pytest plugin, loaded with `-p` before library code, that records every report to a file and checks that key pytest
+functions and the plugin list are unchanged; cross-checks of exit status, run counts and printed lines against the
+record; and static flags for review. SECURITY.md has the attack table.
+
+**Alternative not taken.** Running the tests in a second process that the patch cannot reach, for example reading
+results from outside the container with a tracer. The test functions still call library code, which still runs in
+the test process, so it would cost much more and leave the same gaps: code that detects the test or special-cases
+its input. Those need held-out tests or a person, so the grader flags what it can and the table says what is left.
+

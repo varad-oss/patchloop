@@ -6,7 +6,7 @@ src/patchloop/
              prompts.py · trajectory.py (JSONL)
   sandbox/   docker_env.py (one locked-down container per episode) · local_env.py (--unsafe-local, toy only)
   benchgen/  mutators.py (strategy A) · llm_rewrite.py (strategy B) · validate.py · issues.py · build.py
-  evals/     runner.py · grader.py · metrics.py · report.py · viewer/render.py
+  evals/     runner.py · grader.py (+ grade_plugin.py) · regrade.py · metrics.py · report.py · viewer/render.py
   mcp_server/server.py
 ```
 
