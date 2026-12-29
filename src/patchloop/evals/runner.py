@@ -19,6 +19,7 @@ from pathlib import Path
 
 from ..agent.loop import Budget, run_episode
 from ..agent.models import FakeModel, ModelAdapter, load_pricing, make_adapter
+from ..agent.quota import QuotaExhausted
 from ..agent.tools import Toolbox
 from ..agent.trajectory import Trajectory, read_trajectory
 from ..config import RESULTS_DIR
@@ -72,6 +73,9 @@ def run_one(task: dict, spec: str, toolset: str, budget: Budget, run_dir: Path, 
         g = grade(task, patch)
         if tampered:
             g.update(resolved=False, tampered=True, reason="tests_changed_during_episode")
+    except QuotaExhausted:  # not a task failure: no record, so a rerun starts this episode again
+        traj_path.unlink(missing_ok=True)
+        raise
     except (SandboxError, OSError) as e:
         record.update(stop_reason="error", steps=0, cost_usd=0.0, wall_s=0.0, compactions=0, tool_calls=0,
                       tool_errors=0, usage={k: 0 for k in ("input_tokens", "output_tokens", "thinking_tokens",
@@ -110,6 +114,10 @@ def run_experiment(run_id: str, tasks: list[dict], spec: str, toolset: str = "st
             t, k = futures[f]
             try:
                 rec = f.result()
+            except QuotaExhausted:
+                log(f"  {episode_key(t, k)}: daily quota used up; stopping, unfinished episodes stay to do")
+                pool.shutdown(wait=True, cancel_futures=True)
+                raise
             except Exception:  # never lose the rest of a run to one crash
                 log(f"  {episode_key(t, k)} crashed:\n{traceback.format_exc()}")
                 continue

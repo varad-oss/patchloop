@@ -26,7 +26,7 @@ def _load_env() -> None:
 def _is_paid(model: str) -> bool:
     from .agent.models import load_pricing
 
-    if model in ("fake", "oracle") or model.startswith("ollama:"):
+    if model in ("fake", "oracle") or model.startswith(("ollama:", "gemini:")):  # gemini: free tier, no billing
         return False
     table = load_pricing()["models"].get(model)
     return table is None and not model.startswith("openai:") or bool(table and table["input"] > 0)
@@ -127,7 +127,13 @@ def cmd_eval(args) -> int:
     if paid and not args.yes:
         print(f"{args.model} costs money. Run with --pilot first, then --yes once the cost is approved.")
         return 2
-    run_experiment(args.run_id, tasks, **kwargs)
+    from .agent.quota import QuotaExhausted
+
+    try:
+        run_experiment(args.run_id, tasks, **kwargs)
+    except QuotaExhausted as e:
+        print(f"stopped: {e}. Finished episodes are kept; rerun the same command after the reset to continue.")
+        return 75
     return cmd_report(argparse.Namespace(run_id=args.run_id, all=False))
 
 
